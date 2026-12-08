@@ -163,3 +163,4 @@ table.tbl { width: 100%; border-collapse: collapse; font-size: .93rem; }
 /* แผนที่ในหน้าเช็กชื่อของครู */
 .mapbox { height: 240px; border-radius: 12px; border: 1px solid var(--line); margin-bottom: 12px; position: relative; z-index: 0; overflow: hidden; background: #e5e7eb; }
 .mapbox .leaflet-tooltip { font-family: inherit; font-size: 12px; font-weight: 600; }
+.rp .notes { margin-top: 10px; font-size: .9em; page-break-inside: auto; } .rp .notes table { margin-top: 4px; }
