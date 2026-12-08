@@ -75,7 +75,7 @@
   function stopLive() {
     S.timers.forEach(clearInterval); S.timers = [];
     if (S.watch !== null && navigator.geolocation) navigator.geolocation.clearWatch(S.watch);
-    S.watch = null; S.pos = null;
+    S.watch = null; S.pos = null; dropMap();
   }
   async function logout() {
     stopLive(); await sb.auth.signOut(); localStorage.setItem(SKIP_KEY, "1"); S.me = null; showLogin();
@@ -251,11 +251,53 @@
     if (d <= set.radius_m) return setGps("good", `<b>อยู่ในพื้นที่เสาธง</b><br><span class="small">ห่างจุดเสาธงประมาณ ${d} ม. (±${Math.round(accuracy)} ม.)</span>`);
     setGps("bad", `<b>อยู่นอกพื้นที่เสาธง</b><br><span class="small">ห่างประมาณ ${d} ม. (ต้องไม่เกิน ${set.radius_m} ม.)</span>`);
   }
+  // ------------------------------------------------------------------ แผนที่ (Leaflet + OpenStreetMap, โหลดเมื่อเปิดหน้าเช็กชื่อเท่านั้น)
+  let leafletP = null;
+  function loadLeaflet() {
+    if (window.L) return Promise.resolve(window.L);
+    if (leafletP) return leafletP;
+    leafletP = new Promise((res, rej) => {
+      if (!document.getElementById("leafletCss")) { const l = document.createElement("link"); l.id = "leafletCss"; l.rel = "stylesheet"; l.href = "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"; document.head.appendChild(l); }
+      const sc = document.createElement("script"); sc.src = "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js";
+      sc.onload = () => res(window.L); sc.onerror = () => { leafletP = null; rej(new Error("leaflet")); };
+      document.head.appendChild(sc);
+    });
+    return leafletP;
+  }
+  function dropMap() { if (S.map) { try { S.map.remove(); } catch (e) { /* ignore */ } } S.map = null; S.meMarker = null; S.meCircle = null; S.fitted = false; }
+  async function initMap() {
+    const set = S.st.settings, box = $("#map");
+    if (!box || set.lat == null) { if (box) box.remove(); return; }
+    dropMap();
+    let L; try { L = await loadLeaflet(); } catch (e) { box.remove(); return; }   // โหลดแผนที่ไม่ได้ ก็ยังเช็กชื่อได้
+    if (!document.body.contains(box)) return;
+    const map = L.map(box, { zoomControl: true, attributionControl: true, scrollWheelZoom: false }).setView([set.lat, set.lng], 17);
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "© OpenStreetMap" }).addTo(map);
+    const zone = L.circle([set.lat, set.lng], { radius: set.radius_m, color: "#16a34a", weight: 2, fillColor: "#22c55e", fillOpacity: 0.15 }).addTo(map);
+    L.marker([set.lat, set.lng]).addTo(map).bindTooltip("จุดเสาธง", { permanent: true, direction: "top", offset: [-15, -8] });
+    S.map = map; S.zone = zone; updateMap();
+    setTimeout(() => map.invalidateSize(), 200);
+  }
+  function updateMap() {
+    const L = window.L, set = S.st && S.st.settings;
+    if (!S.map || !L || !S.pos) return;
+    const { latitude: la, longitude: lo, accuracy } = S.pos.coords;
+    if (!S.meMarker) {
+      S.meCircle = L.circle([la, lo], { radius: accuracy, color: "#2563eb", weight: 1, fillColor: "#3b82f6", fillOpacity: 0.12 }).addTo(S.map);
+      S.meMarker = L.circleMarker([la, lo], { radius: 8, color: "#fff", weight: 3, fillColor: "#2563eb", fillOpacity: 1 }).addTo(S.map).bindTooltip("คุณอยู่ที่นี่", { permanent: true, direction: "bottom", offset: [0, 8] });
+    } else { S.meMarker.setLatLng([la, lo]); S.meCircle.setLatLng([la, lo]).setRadius(accuracy); }
+    if (!S.fitted) {
+      S.fitted = true;
+      const b = S.zone.getBounds().extend([la, lo]);
+      S.map.fitBounds(b, { padding: [28, 28], maxZoom: 18 });
+    }
+  }
+
   function startGps() {
     if (!navigator.geolocation) return setGps("bad", "อุปกรณ์นี้ไม่รองรับ GPS");
     setGps("wait", "กำลังหาตำแหน่ง…");
     S.watch = navigator.geolocation.watchPosition(
-      (p) => { S.pos = p; updateGps(); },
+      (p) => { S.pos = p; updateGps(); updateMap(); },
       (e) => { S.pos = null; setGps("bad", esc(geoErrMsg(e))); },
       { enableHighAccuracy: true, maximumAge: 5000, timeout: 25000 });
   }
@@ -295,6 +337,7 @@
         <h3>สถานะวันนี้</h3>${today}
         ${leaveRec ? alertBox("info", `วันนี้มีสถานะ "${STATUS[rec.status].label}" อยู่แล้ว หากต้องการแก้ไขให้ติดต่อผู้ดูแลระบบ`) : ""}
         ${canCheckin ? `
+          ${set.lat != null ? `<div id="map" class="mapbox" aria-label="แผนที่จุดเสาธงและตำแหน่งของคุณ"></div>` : ""}
           <div class="gps wait" id="gps"><span class="dot"></span><div id="gpsText">กำลังหาตำแหน่ง…</div></div>
           <button class="checkin-btn" id="checkinBtn" ${needBind ? "disabled" : ""}>✋ เช็กชื่อ</button>
           <div id="ciMsg"></div>
@@ -318,9 +361,9 @@
     const tr = $("#toReport"); if (tr) tr.onclick = () => go("report");
     if (rec) $("#noteBtn").onclick = saveNote;
     if (canCheckin) {
-      if (set.lat != null) startGps(); else updateGps();
+      if (set.lat != null) { startGps(); initMap(); } else updateGps();
       $("#checkinBtn").onclick = doCheckin;
-      $("#gpsRetry").onclick = () => { if (S.watch !== null) navigator.geolocation.clearWatch(S.watch); S.watch = null; S.pos = null; startGps(); };
+      $("#gpsRetry").onclick = () => { if (S.watch !== null) navigator.geolocation.clearWatch(S.watch); S.watch = null; S.pos = null; S.fitted = false; startGps(); };
     }
   }
   async function saveNote() {
