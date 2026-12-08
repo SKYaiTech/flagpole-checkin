@@ -237,14 +237,22 @@
   // กล่องวิธีเปิด GPS (แยกตามระบบของเครื่อง)
   function showGpsHelp(reason) {
     const box = $("#gpsHelp"); if (!box) return;
-    const ios = /iPhone|iPad|iPod/i.test(navigator.userAgent);
-    const steps = ios
-      ? ["เปิด <b>ตั้งค่า (Settings)</b> ของ iPhone → <b>ความเป็นส่วนตัวและความปลอดภัย</b> → <b>บริการหาตำแหน่ง</b> แล้ว<b>เปิด</b>",
-         "เลื่อนลงไปที่แอป <b>LINE</b> → เลือก <b>ขณะใช้แอป</b> และเปิด <b>ตำแหน่งที่แม่นยำ</b>",
-         "กลับมาที่ LINE แล้วกด <b>ลองหาตำแหน่งใหม่</b>"]
-      : ["ปัดแถบด้านบนของจอลงมา แล้วเปิด <b>ตำแหน่ง (Location)</b>",
-         "เปิด <b>ตั้งค่า</b> → <b>แอป</b> → <b>LINE</b> → <b>สิทธิ์</b> → <b>ตำแหน่ง</b> → เลือก <b>อนุญาตเฉพาะตอนใช้แอป</b> และเปิด <b>ใช้ตำแหน่งที่แม่นยำ</b>",
-         "กลับมาที่ LINE แล้วกด <b>ลองหาตำแหน่งใหม่</b>"];
+    const ios = /iPhone|iPad|iPod/i.test(navigator.userAgent), en = App.isEn();
+    const steps = en
+      ? (ios
+        ? ["Open <b>Settings</b> on your iPhone → <b>Privacy &amp; Security</b> → <b>Location Services</b> and turn it <b>on</b>",
+           "Scroll down to the <b>LINE</b> app → choose <b>While Using the App</b> and turn on <b>Precise Location</b>",
+           "Come back to LINE and tap <b>Retry location</b>"]
+        : ["Swipe down from the top of the screen and turn on <b>Location</b>",
+           "Open <b>Settings</b> → <b>Apps</b> → <b>LINE</b> → <b>Permissions</b> → <b>Location</b> → choose <b>Allow only while using the app</b> and turn on <b>Use precise location</b>",
+           "Come back to LINE and tap <b>Retry location</b>"])
+      : (ios
+        ? ["เปิด <b>ตั้งค่า (Settings)</b> ของ iPhone → <b>ความเป็นส่วนตัวและความปลอดภัย</b> → <b>บริการหาตำแหน่ง</b> แล้ว<b>เปิด</b>",
+           "เลื่อนลงไปที่แอป <b>LINE</b> → เลือก <b>ขณะใช้แอป</b> และเปิด <b>ตำแหน่งที่แม่นยำ</b>",
+           "กลับมาที่ LINE แล้วกด <b>ลองหาตำแหน่งใหม่</b>"]
+        : ["ปัดแถบด้านบนของจอลงมา แล้วเปิด <b>ตำแหน่ง (Location)</b>",
+           "เปิด <b>ตั้งค่า</b> → <b>แอป</b> → <b>LINE</b> → <b>สิทธิ์</b> → <b>ตำแหน่ง</b> → เลือก <b>อนุญาตเฉพาะตอนใช้แอป</b> และเปิด <b>ใช้ตำแหน่งที่แม่นยำ</b>",
+           "กลับมาที่ LINE แล้วกด <b>ลองหาตำแหน่งใหม่</b>"]);
     const head = reason === "slow" ? "ยังหาตำแหน่งไม่ได้ — ตรวจว่าเปิด GPS ไว้หรือยัง" : "⚠️ ต้องเปิด GPS ก่อนจึงจะเช็กชื่อได้";
     box.innerHTML = `<div class="alert alert-warn gps-help"><b>${head}</b>
       <ol>${steps.map((x) => `<li>${x}</li>`).join("")}</ol>
