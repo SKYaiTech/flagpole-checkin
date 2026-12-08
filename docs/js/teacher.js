@@ -206,11 +206,8 @@
       const me = await loadMe();
       if (!me.ok) { setBusy(btn, false); return err("บันทึกรหัสผ่านแล้ว แต่โหลดข้อมูลไม่สำเร็จ: " + (me.error || "") + " — ลองปิดแล้วเปิดลิงก์ใหม่ แล้วเข้าสู่ระบบด้วยรหัสผ่านใหม่"); }
       if (!S.me.password_set || !S.me.pdpa_accepted) { setBusy(btn, false); return err("ระบบยังไม่บันทึกสถานะการตั้งรหัสผ่าน (password_set=" + S.me.password_set + ", pdpa=" + S.me.pdpa_accepted + ") กรุณาแจ้งผู้ดูแลระบบ"); }
-      app.innerHTML = `<div class="auth-wrap"><div class="auth-card">
-        <div class="logo">✅</div><h1>ตั้งรหัสผ่านเรียบร้อย</h1>
-        <p class="center">คราวหน้าใช้รหัสผ่านใหม่นี้เข้าสู่ระบบ (ถ้าเปิดผ่าน LINE ระบบจะจำบัญชีของคุณไว้)</p>
-        <button class="btn btn-primary btn-block" id="enterBtn">เข้าสู่ระบบ</button></div></div>`;
-      $("#enterBtn").onclick = () => { toast("ยินดีต้อนรับ"); route(); };
+      toast("ตั้งรหัสผ่านเรียบร้อย ยินดีต้อนรับ");
+      route();
     };
   }
 
