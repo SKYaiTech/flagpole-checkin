@@ -63,16 +63,16 @@ window.AdminReports = function (A) {
       else if (st === "none") { cnt.none++; label = "ไม่ได้เช็กชื่อ"; }
       else if (st === "pending") label = "ยังไม่เช็กชื่อ";
       else label = "-";
-      return { i: i + 1, name: fullName(t), job: t.job_title, time, label, note };
+      return { i: i + 1, name: fullName(t), job: t.job_title, room: t.homeroom || "", time, label, note };
     });
     const html = `<div class="rp">${header("รายงานการเช็กชื่อครูหน้าเสาธง", `ประจำ${thaiDate(date, { weekday: true })}`)}
       ${off ? `<div class="center">(${A.holidays.has(date) ? "วันหยุด: " + esc(A.holidays.get(date) || "วันหยุด") : "ไม่ใช่วันทำการ"})</div>` : ""}
-      <table><thead><tr><th style="width:36px">ที่</th><th>ชื่อ-สกุล</th><th>ตำแหน่ง</th><th style="width:60px">เวลา</th><th style="width:100px">สถานะ</th><th>หมายเหตุ</th></tr></thead><tbody>
-      ${rows.map((r) => `<tr><td class="c">${r.i}</td><td class="l">${esc(r.name)}</td><td class="l">${esc(r.job)}</td><td class="c">${r.time}</td><td class="c">${esc(r.label)}</td><td class="l">${esc(r.note)}</td></tr>`).join("")}
+      <table><thead><tr><th style="width:36px">ที่</th><th>ชื่อ-สกุล</th><th>ตำแหน่ง</th><th style="width:70px">ประจำชั้น</th><th style="width:60px">เวลา</th><th style="width:100px">สถานะ</th><th>หมายเหตุ</th></tr></thead><tbody>
+      ${rows.map((r) => `<tr><td class="c">${r.i}</td><td class="l">${esc(r.name)}</td><td class="l">${esc(r.job)}</td><td class="c">${esc(r.room)}</td><td class="c">${r.time}</td><td class="c">${esc(r.label)}</td><td class="l">${esc(r.note)}</td></tr>`).join("")}
       </tbody></table>
       <div class="sumline">รวม ${list.length} คน — ${STATUS_COLS.filter((k) => cnt[k]).map((k) => `${STATUS[k].label} ${cnt[k]}`).join(" · ")}${cnt.none ? ` · ไม่ได้เช็กชื่อ ${cnt.none}` : ""} คน</div>
       ${signBlock()}</div>`;
-    const aoa = [["ที่", "ชื่อ-สกุล", "ตำแหน่ง", "เวลา", "สถานะ", "หมายเหตุ"], ...rows.map((r) => [r.i, r.name, r.job, r.time, r.label, r.note])];
+    const aoa = [["ที่", "ชื่อ-สกุล", "ตำแหน่ง", "ประจำชั้น", "เวลา", "สถานะ", "หมายเหตุ"], ...rows.map((r) => [r.i, r.name, r.job, r.room, r.time, r.label, r.note])];
     return { html, aoa, name: "รายวัน " + date, landscape: false, file: `รายงานรายวัน_${date}` };
   }
 
