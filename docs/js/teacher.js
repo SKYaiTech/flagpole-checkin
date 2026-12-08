@@ -234,6 +234,23 @@
     if (e && e.code === 3) return "หาตำแหน่งไม่ทันเวลา ลองเดินไปที่โล่งแจ้งแล้วกดใหม่";
     return "อ่านตำแหน่ง GPS ไม่ได้ กรุณาเปิดบริการตำแหน่งในโทรศัพท์แล้วลองใหม่";
   }
+  // กล่องวิธีเปิด GPS (แยกตามระบบของเครื่อง)
+  function showGpsHelp(reason) {
+    const box = $("#gpsHelp"); if (!box) return;
+    const ios = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+    const steps = ios
+      ? ["เปิด <b>ตั้งค่า (Settings)</b> ของ iPhone → <b>ความเป็นส่วนตัวและความปลอดภัย</b> → <b>บริการหาตำแหน่ง</b> แล้ว<b>เปิด</b>",
+         "เลื่อนลงไปที่แอป <b>LINE</b> → เลือก <b>ขณะใช้แอป</b> และเปิด <b>ตำแหน่งที่แม่นยำ</b>",
+         "กลับมาที่ LINE แล้วกด <b>ลองหาตำแหน่งใหม่</b>"]
+      : ["ปัดแถบด้านบนของจอลงมา แล้วเปิด <b>ตำแหน่ง (Location)</b>",
+         "เปิด <b>ตั้งค่า</b> → <b>แอป</b> → <b>LINE</b> → <b>สิทธิ์</b> → <b>ตำแหน่ง</b> → เลือก <b>อนุญาตเฉพาะตอนใช้แอป</b> และเปิด <b>ใช้ตำแหน่งที่แม่นยำ</b>",
+         "กลับมาที่ LINE แล้วกด <b>ลองหาตำแหน่งใหม่</b>"];
+    const head = reason === "slow" ? "ยังหาตำแหน่งไม่ได้ — ตรวจว่าเปิด GPS ไว้หรือยัง" : "⚠️ ต้องเปิด GPS ก่อนจึงจะเช็กชื่อได้";
+    box.innerHTML = `<div class="alert alert-warn gps-help"><b>${head}</b>
+      <ol>${steps.map((x) => `<li>${x}</li>`).join("")}</ol>
+      <div class="small">ถ้าทำแล้วยังไม่ได้ ให้ปิดแอป LINE แล้วเปิดลิงก์เช็กชื่อใหม่ หรือลองยืนในที่โล่ง</div></div>`;
+  }
+  const hideGpsHelp = () => { const b = $("#gpsHelp"); if (b) b.innerHTML = ""; };
   function setGps(kind, text) {
     const box = $("#gps"); if (!box) return;
     box.className = "gps " + kind; $("#gpsText").innerHTML = text;
@@ -294,9 +311,11 @@
     if (!navigator.geolocation) return setGps("bad", "อุปกรณ์นี้ไม่รองรับ GPS");
     setGps("wait", "กำลังหาตำแหน่ง…");
     S.watch = navigator.geolocation.watchPosition(
-      (p) => { S.pos = p; updateGps(); updateMap(); },
-      (e) => { S.pos = null; setGps("bad", esc(geoErrMsg(e))); },
+      (p) => { S.pos = p; hideGpsHelp(); updateGps(); updateMap(); },
+      (e) => { S.pos = null; setGps("bad", esc(geoErrMsg(e))); if (!e || e.code !== 3) showGpsHelp("denied"); else showGpsHelp("slow"); },
       { enableHighAccuracy: true, maximumAge: 5000, timeout: 25000 });
+    // ถ้า 8 วินาทีแล้วยังไม่ได้ตำแหน่ง ให้เตือนเรื่อง GPS เอง
+    S.timers.push(setTimeout(() => { if (!S.pos && $("#gpsHelp") && !$("#gpsHelp").innerHTML) showGpsHelp("slow"); }, 8000));
   }
   const getFreshPosition = () => new Promise((res, rej) => navigator.geolocation
     ? navigator.geolocation.getCurrentPosition(res, rej, { enableHighAccuracy: true, maximumAge: 0, timeout: 20000 })
@@ -336,6 +355,7 @@
         ${canCheckin ? `
           ${set.lat != null ? `<div id="map" class="mapbox" aria-label="แผนที่จุดเสาธงและตำแหน่งของคุณ"></div>` : ""}
           <div class="gps wait" id="gps"><span class="dot"></span><div id="gpsText">กำลังหาตำแหน่ง…</div></div>
+          <div id="gpsHelp"></div>
           <button class="checkin-btn" id="checkinBtn" ${needBind ? "disabled" : ""}>✋ เช็กชื่อ</button>
           <div id="ciMsg"></div>
           <div class="center"><button class="link small" id="gpsRetry">ลองหาตำแหน่งใหม่</button></div>` : ""}
@@ -360,7 +380,7 @@
     if (canCheckin) {
       if (set.lat != null) { startGps(); initMap(); } else updateGps();
       $("#checkinBtn").onclick = doCheckin;
-      $("#gpsRetry").onclick = () => { if (S.watch !== null) navigator.geolocation.clearWatch(S.watch); S.watch = null; S.pos = null; S.fitted = false; startGps(); };
+      $("#gpsRetry").onclick = () => { if (S.watch !== null) navigator.geolocation.clearWatch(S.watch); S.watch = null; S.pos = null; S.fitted = false; hideGpsHelp(); startGps(); };
     }
   }
   async function saveNote() {
@@ -375,7 +395,7 @@
     const btn = $("#checkinBtn"), msg = $("#ciMsg");
     msg.innerHTML = ""; setBusy(btn, true, "กำลังเช็กชื่อ…");
     let p;
-    try { p = await getFreshPosition(); } catch (e) { setBusy(btn, false); msg.innerHTML = alertBox("err", geoErrMsg(e)); return; }
+    try { p = await getFreshPosition(); } catch (e) { setBusy(btn, false); msg.innerHTML = alertBox("err", geoErrMsg(e)); showGpsHelp(e && e.code === 3 ? "slow" : "denied"); return; }
     const r = await authed("teacher", { action: "checkin", lat: p.coords.latitude, lng: p.coords.longitude, accuracy: p.coords.accuracy, id_token: idToken() });
     if (r.ok) { await loadMe(); toast(r.already ? "คุณเช็กชื่อไว้แล้ว" : "เช็กชื่อสำเร็จ"); return renderHome(); }
     setBusy(btn, false);
