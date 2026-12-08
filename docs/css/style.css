@@ -159,3 +159,7 @@ table.tbl { width: 100%; border-collapse: collapse; font-size: .93rem; }
 .slip .h { font-weight: 700; font-size: 14px; border-bottom: 1px solid #999; padding-bottom: 3px; margin-bottom: 5px; }
 .slip .pw { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 22px; letter-spacing: .12em; font-weight: 700; border: 1px solid #000; display: inline-block; padding: 1px 12px; margin: 2px 0; }
 .slip ol { margin: 4px 0 0; padding-left: 18px; font-size: 12px; }
+
+/* แผนที่ในหน้าเช็กชื่อของครู */
+.mapbox { height: 240px; border-radius: 12px; border: 1px solid var(--line); margin-bottom: 12px; position: relative; z-index: 0; overflow: hidden; background: #e5e7eb; }
+.mapbox .leaflet-tooltip { font-family: inherit; font-size: 12px; font-weight: 600; }
