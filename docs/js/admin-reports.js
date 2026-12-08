@@ -76,6 +76,21 @@ window.AdminReports = function (A) {
     return { html, aoa, name: "รายวัน " + date, landscape: false, file: `รายงานรายวัน_${date}` };
   }
 
+  // รายการหมายเหตุที่ครูพิมพ์ (ทุกสถานะ) — ใช้ท้ายรายงานรายเดือน/สรุป
+  function notesBlock(list, dates, recs) {
+    const items = [];
+    list.forEach((t) => dates.forEach((d) => {
+      const r = recs.get(t.id + "|" + d);
+      if (r && r.note && String(r.note).trim()) items.push({ name: fullName(t), date: thaiDate(d, { short: true }), st: STATUS[r.status] ? STATUS[r.status].label : r.status, note: String(r.note).trim() });
+    }));
+    if (!items.length) return { html: "", aoa: [] };
+    const html = `<div class="notes"><b>รายการหมายเหตุ</b>
+      <table><thead><tr><th style="width:30px">ที่</th><th style="width:150px">ชื่อ-สกุล</th><th style="width:70px">วันที่</th><th style="width:70px">สถานะ</th><th>หมายเหตุ</th></tr></thead><tbody>
+      ${items.map((x, i) => `<tr><td class="c">${i + 1}</td><td class="l">${esc(x.name)}</td><td class="c">${esc(x.date)}</td><td class="c">${esc(x.st)}</td><td class="l">${esc(x.note)}</td></tr>`).join("")}</tbody></table></div>`;
+    const aoa = [[], ["รายการหมายเหตุ"], ["ที่", "ชื่อ-สกุล", "วันที่", "สถานะ", "หมายเหตุ"], ...items.map((x, i) => [i + 1, x.name, x.date, x.st, x.note])];
+    return { html, aoa };
+  }
+
   // ---------------------------------------------------------------- 2) รายเดือน (ตาราง)
   async function monthly(p) {
     const [y, m] = p.month.split("-").map(Number);
@@ -99,11 +114,13 @@ window.AdminReports = function (A) {
       row.push(c.present, c.late, c.personal, c.sick, c.official, c.maternity, c.note, c.none); aoa.push(row);
       return `<tr><td>${i + 1}</td><td class="name">${esc(fullName(t))}</td>${cells}${[c.present, c.late, c.personal, c.sick, c.official, c.maternity, c.note, c.none].map((n) => `<td>${n || ""}</td>`).join("")}</tr>`;
     }).join("");
+    const nb = notesBlock(list, dates, recs);
     const html = `<div class="rp">${header("รายงานการเช็กชื่อครูหน้าเสาธง (รายเดือน)", `ประจำเดือน${thaiMonthYear(y, m)}`)}
       <table class="matrix"><thead>
         <tr><th rowspan="2" style="width:22px">ที่</th><th rowspan="2" style="width:150px">ชื่อ-สกุล</th>${head1}<th rowspan="2">มา</th><th rowspan="2">สาย</th><th rowspan="2">ลา<br>กิจ</th><th rowspan="2">ลา<br>ป่วย</th><th rowspan="2">ราช<br>การ</th><th rowspan="2">ลา<br>คลอด</th><th rowspan="2">หมาย<br>เหตุ</th><th rowspan="2">ไม่ได้<br>เช็ก</th></tr>
         <tr>${head2}</tr></thead><tbody>${body}</tbody></table>
-      ${legend}${signBlock()}</div>`;
+      ${legend}${nb.html}${signBlock()}</div>`;
+    nb.aoa.forEach((r) => aoa.push(r));
     return { html, aoa, name: `${TH_MONTHS[m - 1]} ${y + 543}`, landscape: true, file: `รายงานรายเดือน_${p.month}` };
   }
 
@@ -112,6 +129,7 @@ window.AdminReports = function (A) {
     const { from, to } = p, ti = todayInfo();
     const recs = await loadRecs(from, to), dates = datesBetween(from, to);
     const list = teachersIn(from, to);
+    const nb = notesBlock(list, dates, recs);
     const aoa = [["ที่", "ชื่อ-สกุล", "ตำแหน่ง", "วันทำการ", "มา", "สาย", "ลากิจ", "ลาป่วย", "ราชการ", "ลาคลอด", "หมายเหตุ", "ไม่ได้เช็ก", "ร้อยละที่มา(รวมสาย)"]];
     const rows = list.map((t, i) => {
       const c = tally(t, dates, recs, ti), pct = c.work ? Math.round(((c.present + c.late) / c.work) * 1000) / 10 : "";
@@ -122,7 +140,8 @@ window.AdminReports = function (A) {
     const html = `<div class="rp">${header("รายงานสรุปการเช็กชื่อครูหน้าเสาธง", `ตั้งแต่${thaiDate(from)} ถึง ${thaiDate(to)}`)}
       <table><thead><tr><th style="width:30px">ที่</th><th>ชื่อ-สกุล</th><th>วัน<br>ทำการ</th><th>มา</th><th>สาย</th><th>ลากิจ</th><th>ลาป่วย</th><th>ราชการ</th><th>ลาคลอด</th><th>หมายเหตุ</th><th>ไม่ได้<br>เช็ก</th><th>ร้อยละ<br>ที่มา</th></tr></thead>
       <tbody>${rows}</tbody></table>
-      <div class="legend">ร้อยละที่มา = (มา + สาย) ÷ วันทำการ × 100 · "ไม่ได้เช็ก" คือวันทำการที่ไม่มีบันทึกใดเลย</div>${signBlock()}</div>`;
+      <div class="legend">ร้อยละที่มา = (มา + สาย) ÷ วันทำการ × 100 · "ไม่ได้เช็ก" คือวันทำการที่ไม่มีบันทึกใดเลย</div>${nb.html}${signBlock()}</div>`;
+    nb.aoa.forEach((r) => aoa.push(r));
     return { html, aoa, name: "สรุป", landscape: false, file: `รายงานสรุป_${from}_${to}` };
   }
 
