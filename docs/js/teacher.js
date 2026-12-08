@@ -504,6 +504,7 @@
           <dt>ชื่อ-สกุล</dt><dd>${esc(fullName(me))}</dd>
           <dt>ตำแหน่ง</dt><dd>${esc(me.job_title || "-")}</dd>
           <dt>กลุ่มสาระ/ฝ่าย</dt><dd>${esc(me.department || "-")}</dd>
+          <dt>ห้องประจำชั้น</dt><dd>${esc(me.homeroom || "-")}</dd>
           <dt>เลขบัตร</dt><dd>${esc(me.national_id_masked)}</dd>
           <dt>อีเมล</dt><dd>${esc(me.email)}</dd>
           <dt>บัญชี LINE</dt><dd>${me.line_bound ? `<span class="tag tag-ok">ผูกแล้ว</span> ${esc(me.line_display_name || "")}` : `<span class="tag tag-warn">ยังไม่ผูก</span>`}</dd>
