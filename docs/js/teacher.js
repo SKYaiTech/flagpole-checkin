@@ -6,6 +6,8 @@
   const app = document.getElementById("app");
   const S = { liff: false, liffErr: "", me: null, st: null, skew: 0, tab: "home", timers: [], watch: null, pos: null, hist: null };
   const SKIP_KEY = "skipLineAuto";
+  const REQ_BACK_DAYS = 60;   // ขอแก้ไขย้อนหลังได้ไม่เกินกี่วัน (ต้องตรงกับฟังก์ชัน teacher)
+  const REQ_STATE = { pending: ["tag-warn", "รออนุมัติ"], approved: ["tag-ok", "อนุมัติแล้ว"], rejected: ["tag-err", "ไม่อนุมัติ"], cancelled: ["", "ยกเลิกแล้ว"] };
 
   // ------------------------------------------------------------------ LIFF
   async function initLiff() {
@@ -69,8 +71,11 @@
   }
   function go(tab) {
     stopLive(); S.tab = tab;
+    const before = S.st ? JSON.stringify(S.st.record) : "";
     ({ home: renderHome, history: renderHistory, report: renderReport, me: renderProfile })[tab]();
     window.scrollTo(0, 0);
+    // กลับมาหน้าหลัก: ดึงข้อมูลล่าสุดเงียบ ๆ (เช่น คำขอแก้ไขที่เพิ่งได้รับอนุมัติ) แล้ววาดใหม่ถ้าสถานะวันนี้เปลี่ยน
+    if (tab === "home") loadMe().then((r) => { if (r && r.ok && S.tab === "home" && JSON.stringify(S.st.record) !== before) renderHome(); });
   }
   function stopLive() {
     S.timers.forEach(clearInterval); S.timers = [];
@@ -387,6 +392,7 @@
       ${rec ? `<div class="card"><h3>หมายเหตุของวันนี้</h3>
         <textarea id="noteBox" maxlength="300" placeholder="พิมพ์หมายเหตุ เช่น มาสายเพราะ…">${esc(rec.note || "")}</textarea>
         <div id="noteMsg"></div><button class="btn btn-sm mt" id="noteBtn">บันทึกหมายเหตุ</button></div>` : ""}
+      ${!rec && !blocked && set.allow_teacher_requests !== false && bkkParts(serverNow()).time.slice(0, 5) > set.close_time ? `<button class="report-cta" id="toReq">🙋 ลืมเช็กชื่อ? ขอแก้ไขการเช็กชื่อ<small>ส่งคำขอถึงรองผู้อำนวยการ</small></button>` : ""}
       ${!done && !blocked ? `<button class="report-cta" id="toReport">📝 ลา / ไปราชการ / แจ้งสถานะ<small>แจ้งล่วงหน้าหรือแจ้งวันนี้ได้</small></button>` : ""}`);
 
     const tick = () => { const c = $("#clock"); if (c) c.textContent = bkkParts(serverNow()).time; };
@@ -399,6 +405,7 @@
       await loadMe(); toast("ผูกบัญชี LINE แล้ว"); renderHome();
     };
     const tr = $("#toReport"); if (tr) tr.onclick = () => go("report");
+    const tq = $("#toReq"); if (tq) tq.onclick = () => { S.prefillReq = S.st.today; go("report"); };
     const ct = $("#cancelToday"); if (ct) ct.onclick = async () => {
       if (!confirm("ยกเลิกการแจ้งสถานะของวันนี้ใช่หรือไม่?")) return;
       setBusy(ct, true, "กำลังบันทึก…");
@@ -456,6 +463,7 @@
     const set = S.st.settings, today = S.st.today;
     const afterClose = bkkParts(serverNow()).time.slice(0, 5) > set.close_time;
     const start = S.me.start_date || "0000-00-00", end = S.me.end_date || "9999-12-31";
+    const canReq = set.allow_teacher_requests !== false, minReq = addDays(today, -REQ_BACK_DAYS);
     const counts = {}; let none = 0; const rows = [];
     for (const d of datesBetween(from, to).reverse()) {
       const r = recs.get(d), off = hols.has(d) || !set.work_days.includes(isoDow(d));
@@ -466,7 +474,7 @@
       } else if (off) {
         rows.push(`<div class="list-row off"><div class="l"><div class="d">${label}</div><div class="n">${esc(hols.get(d) || "วันหยุด")}</div></div></div>`);
       } else if (d >= start && d <= end && (d < today || (d === today && afterClose))) {
-        none++; rows.push(`<div class="list-row none"><div class="l"><div class="d">${label}</div></div><span class="chip s-none">ไม่ได้เช็กชื่อ</span></div>`);
+        none++; rows.push(`<div class="list-row none"><div class="l"><div class="d">${label}</div></div><div class="right"><span class="chip s-none">ไม่ได้เช็กชื่อ</span>${canReq && d >= minReq ? `<div><button class="btn btn-sm mt" data-req="${d}">ขอแก้ไข</button></div>` : ""}</div></div>`);
       } else if (d === today && d >= start) {
         rows.push(`<div class="list-row"><div class="l"><div class="d">${label}</div></div><span class="chip s-off">ยังไม่เช็ก</span></div>`);
       }
@@ -475,6 +483,7 @@
       + (none ? `<span class="chip s-none">ไม่ได้เช็ก ${none}</span>` : "");
     body.className = "";
     body.innerHTML = `<div class="sum">${sum || '<span class="muted small">ยังไม่มีข้อมูลในเดือนนี้</span>'}</div>${rows.join("")}`;
+    $$("#hBody [data-req]").forEach((b) => (b.onclick = () => { S.prefillReq = b.dataset.req; go("report"); }));
   }
 
   // ------------------------------------------------------------------ แจ้งสถานะ
@@ -498,7 +507,8 @@
           <button class="btn btn-primary btn-block mt" id="rpBtn">ส่งแจ้ง</button>
         </form>
       </div>
-      <div class="card"><h3>รายการที่แจ้งไว้ (วันนี้และล่วงหน้า)</h3><div id="rpList" class="muted">กำลังโหลด…</div></div>`);
+      <div class="card"><h3>รายการที่แจ้งไว้ (วันนี้และล่วงหน้า)</h3><div id="rpList" class="muted">กำลังโหลด…</div></div>
+      ${requestCard(today)}`);
     const upd = () => { const isNote = $("#rpStatus").value === "note"; $("#rpNoteLabel").textContent = isNote ? "ข้อความที่ต้องการแจ้ง (จำเป็น)" : "หมายเหตุ (ไม่บังคับ)"; };
     $("#rpStatus").onchange = upd; upd();
     $("#rpFrom").onchange = () => { $("#rpTo").min = $("#rpFrom").value; };
@@ -515,6 +525,74 @@
       await loadMe(); loadPending();
     };
     loadPending();
+    initRequestCard(today);
+  }
+  // ---- ขอแก้ไขการเช็กชื่อ (ลืมเช็กชื่อ / ข้อมูลไม่ถูกต้อง) → รองผู้อำนวยการพิจารณา
+  function requestCard(today) {
+    if (S.st.settings.allow_teacher_requests === false) {
+      return `<div class="card"><h2>ขอแก้ไขการเช็กชื่อ</h2>${alertBox("info", "ผู้ดูแลระบบปิดการขอแก้ไขผ่านระบบ กรุณาติดต่อผู้ดูแลระบบโดยตรง")}</div>`;
+    }
+    const afterClose = bkkParts(serverNow()).time.slice(0, 5) > S.st.settings.close_time;
+    const def = S.prefillReq || (afterClose ? today : addDays(today, -1));
+    return `<div class="card" id="reqCard"><h2>ขอแก้ไขการเช็กชื่อ</h2>
+      <p class="muted small">ลืมเช็กชื่อหรือข้อมูลไม่ถูกต้อง? ส่งคำขอถึงรองผู้อำนวยการ ข้อมูลจะเปลี่ยนเมื่อได้รับอนุมัติ ขอได้ย้อนหลังไม่เกิน 60 วัน</p>
+      <form id="rqForm">
+        <div class="row2">
+          <div><label for="rqDate">วันที่ต้องการแก้ไข</label><input type="date" id="rqDate" min="${addDays(today, -REQ_BACK_DAYS)}" max="${today}" value="${esc(def)}"></div>
+          <div><label for="rqStatus">สถานะที่ถูกต้อง</label><select id="rqStatus">${Object.keys(STATUS).map((k) => `<option value="${k}">${STATUS[k].label}</option>`).join("")}</select></div>
+        </div>
+        <div id="rqTimeWrap"><label for="rqTime">เวลาที่มาถึง (ไม่บังคับ)</label><input type="time" id="rqTime"></div>
+        <label for="rqNote" id="rqNoteLabel">หมายเหตุ (ไม่บังคับ)</label>
+        <input id="rqNote" maxlength="300">
+        <label for="rqReason">เหตุผลที่ขอแก้ไข (จำเป็น)</label>
+        <textarea id="rqReason" maxlength="300" placeholder="เช่น ลืมเช็กชื่อเพราะติดประชุมนอกสถานที่"></textarea>
+        <div id="rqMsg"></div>
+        <button class="btn btn-primary btn-block mt" id="rqBtn">ส่งคำขอ</button>
+      </form>
+      <h3 class="mt">คำขอของฉัน</h3><div id="rqList" class="muted">กำลังโหลด…</div></div>`;
+  }
+  function initRequestCard(today) {
+    const form = $("#rqForm"); if (!form) return;
+    const upd = () => {
+      const st = $("#rqStatus").value;
+      $("#rqTimeWrap").style.display = st === "present" || st === "late" ? "" : "none";
+      $("#rqNoteLabel").textContent = st === "note" ? "ข้อความหมายเหตุ (จำเป็น)" : "หมายเหตุ (ไม่บังคับ)";
+    };
+    $("#rqStatus").onchange = upd; upd();
+    form.onsubmit = async (e) => {
+      e.preventDefault();
+      const msg = $("#rqMsg"), btn = $("#rqBtn"); msg.innerHTML = "";
+      setBusy(btn, true, "กำลังส่ง…");
+      const r = await authed("teacher", { action: "request_edit", date: $("#rqDate").value, status: $("#rqStatus").value, checkin_time: $("#rqTime").value || null, note: $("#rqNote").value, reason: $("#rqReason").value });
+      setBusy(btn, false);
+      if (!r.ok) { msg.innerHTML = alertBox("err", r.error); return; }
+      msg.innerHTML = alertBox("ok", "ส่งคำขอแล้ว รอรองผู้อำนวยการพิจารณา");
+      $("#rqReason").value = ""; $("#rqNote").value = ""; $("#rqTime").value = "";
+      loadMyRequests();
+    };
+    loadMyRequests();
+    if (S.prefillReq) { S.prefillReq = null; const c = $("#reqCard"); if (c) setTimeout(() => c.scrollIntoView({ block: "start" }), 50); }
+  }
+  async function loadMyRequests() {
+    const box = $("#rqList"); if (!box) return;
+    const r = await authed("teacher", { action: "my_requests" });
+    if (!$("#rqList")) return;
+    if (!r.ok) { $("#rqList").innerHTML = alertBox("err", r.error); return; }
+    if (!r.rows.length) { $("#rqList").className = ""; $("#rqList").innerHTML = `<span class="muted small">ยังไม่มีคำขอ</span>`; return; }
+    $("#rqList").className = "";
+    $("#rqList").innerHTML = r.rows.map((q) => {
+      const [cls, lb] = REQ_STATE[q.state] || ["", q.state], p = q.payload || {};
+      return `<div class="list-row"><div class="l"><div class="d">${thaiDate(q.date, { short: true })} ${STATUS[p.status] ? chip(p.status) : ""}${p.checkin_time ? ` <span class="small">${esc(p.checkin_time)}</span>` : ""}</div>
+        <div class="n">เหตุผล: ${esc(q.reason)}</div>${q.state === "rejected" || q.state === "approved" ? (q.decision_note ? `<div class="n">รองผู้อำนวยการ: ${esc(q.decision_note)}</div>` : "") : ""}</div>
+        <div class="right"><span class="tag ${cls}">${lb}</span>${q.state === "pending" ? `<div><button class="btn btn-sm btn-danger mt" data-qid="${q.id}">ยกเลิกคำขอ</button></div>` : ""}</div></div>`;
+    }).join("");
+    $$("#rqList [data-qid]").forEach((b) => (b.onclick = async () => {
+      if (!confirm("ยกเลิกคำขอนี้ใช่หรือไม่?")) return;
+      setBusy(b, true);
+      const x = await authed("teacher", { action: "cancel_request", id: +b.dataset.qid });
+      if (!x.ok) { setBusy(b, false); return toast(x.error, "err"); }
+      toast("ยกเลิกคำขอแล้ว"); loadMyRequests();
+    }));
   }
   async function loadPending() {
     const box = $("#rpList"); if (!box) return;
