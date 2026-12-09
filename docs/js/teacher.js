@@ -217,8 +217,21 @@
     app.innerHTML = `
       <header class="topbar"><div class="brand">${esc(cfg.APP_TITLE)}</div><div class="who">${esc(fullName(S.me))}</div></header>
       <main class="content">${inner}</main>
-      <nav class="tabbar">${tabs.map(([k, ic, l]) => `<button data-tab="${k}" class="${S.tab === k ? "on" : ""}"><span class="ic">${ic}</span>${l}</button>`).join("")}</nav>`;
+      <nav class="tabbar">${tabs.map(([k, ic, l]) => `<button data-tab="${k}" class="${S.tab === k ? "on" : ""}"><span class="ic">${ic}</span>${l}${k === "report" && S.pendingN ? `<span class="badge" id="rpBadge">${S.pendingN}</span>` : ""}</button>`).join("")}</nav>`;
     $$(".tabbar button", app).forEach((b) => (b.onclick = () => go(b.dataset.tab)));
+    refreshBadge();
+  }
+  // ตัวเลขบนแท็บ "แจ้งสถานะ" = จำนวนวันที่ครูแจ้งไว้ (วันนี้และล่วงหน้า)
+  async function refreshBadge() {
+    if (!S.me || !S.st) return;
+    const { data, error } = await sb.from("attendance").select("date").eq("teacher_id", S.me.id).eq("source", "teacher").gte("date", S.st.today).limit(400);
+    if (error) return;
+    S.pendingN = data.length;
+    const btn = $('.tabbar button[data-tab="report"]'); if (!btn) return;
+    let b = $("#rpBadge");
+    if (!S.pendingN) { if (b) b.remove(); return; }
+    if (!b) { b = document.createElement("span"); b.id = "rpBadge"; b.className = "badge"; btn.appendChild(b); }
+    b.textContent = S.pendingN;
   }
   const chip = (st) => `<span class="chip ${STATUS[st].cls}">${STATUS[st].label}</span>`;
   const alertBox = (cls, t) => `<div class="alert alert-${cls}">${esc(t)}</div>`;
@@ -354,12 +367,14 @@
         <div class="clock" id="clock">--:--:--</div>
         <div class="rule">เข้าแถว ${set.open_time}–${set.ontime_until} น. · สายหลัง ${set.ontime_until} น.</div>
       </div>
+      ${leaveRec ? `<div class="status-banner"><div class="sb-main"><span>${rec.source === "teacher" ? "วันนี้คุณแจ้งสถานะ:" : "ผู้ดูแลระบบบันทึกสถานะวันนี้:"}</span> ${chip(rec.status)}</div>
+        ${rec.note ? `<div class="small">${esc(rec.note)}</div>` : ""}
+        ${rec.source === "teacher" ? `<button class="btn btn-sm" id="cancelToday">ยกเลิกการแจ้ง</button>` : `<div class="small">หากต้องการแก้ไขให้ติดต่อผู้ดูแลระบบ</div>`}</div>` : ""}
       ${blocked ? alertBox("info", blocked + " — ไม่ต้องเช็กชื่อ") : ""}
       ${needBind ? `<div class="alert alert-warn">บัญชีนี้ยังไม่ได้ผูกกับ LINE จึงยังเช็กชื่อไม่ได้
         ${S.liff && idToken() ? `<div class="mt"><button class="btn btn-sm btn-primary" id="bindBtn">ผูกบัญชี LINE นี้เข้ากับระบบ</button></div>` : `<div class="small">กรุณาเปิดระบบผ่านแอป LINE แล้วเข้าสู่ระบบอีกครั้ง</div>`}</div>` : ""}
       <div class="card">
         <h3>สถานะวันนี้</h3>${today}
-        ${leaveRec ? alertBox("info", `วันนี้มีสถานะ "${STATUS[rec.status].label}" อยู่แล้ว หากต้องการแก้ไขให้ติดต่อผู้ดูแลระบบ`) : ""}
         ${canCheckin ? `
           ${set.lat != null ? `<div id="map" class="mapbox" aria-label="แผนที่จุดเสาธงและตำแหน่งของคุณ"></div>` : ""}
           <div class="gps wait" id="gps"><span class="dot"></span><div id="gpsText">กำลังหาตำแหน่ง…</div></div>
@@ -372,7 +387,7 @@
       ${rec ? `<div class="card"><h3>หมายเหตุของวันนี้</h3>
         <textarea id="noteBox" maxlength="300" placeholder="พิมพ์หมายเหตุ เช่น มาสายเพราะ…">${esc(rec.note || "")}</textarea>
         <div id="noteMsg"></div><button class="btn btn-sm mt" id="noteBtn">บันทึกหมายเหตุ</button></div>` : ""}
-      ${!rec && !blocked ? `<div class="center small muted">ลา / ไปราชการ / มีเหตุจำเป็น? <button class="link small" id="toReport">แจ้งสถานะ</button></div>` : ""}`);
+      ${!done && !blocked ? `<button class="report-cta" id="toReport">📝 ลา / ไปราชการ / แจ้งสถานะ<small>แจ้งล่วงหน้าหรือแจ้งวันนี้ได้</small></button>` : ""}`);
 
     const tick = () => { const c = $("#clock"); if (c) c.textContent = bkkParts(serverNow()).time; };
     tick(); S.timers.push(setInterval(tick, 1000));
@@ -384,6 +399,13 @@
       await loadMe(); toast("ผูกบัญชี LINE แล้ว"); renderHome();
     };
     const tr = $("#toReport"); if (tr) tr.onclick = () => go("report");
+    const ct = $("#cancelToday"); if (ct) ct.onclick = async () => {
+      if (!confirm("ยกเลิกการแจ้งสถานะของวันนี้ใช่หรือไม่?")) return;
+      setBusy(ct, true, "กำลังบันทึก…");
+      const r = await authed("teacher", { action: "cancel_status", date_from: S.st.today, date_to: S.st.today });
+      if (!r.ok) { setBusy(ct, false); return toast(r.error, "err"); }
+      await loadMe(); toast("ยกเลิกแล้ว"); renderHome();
+    };
     if (rec) $("#noteBtn").onclick = saveNote;
     if (canCheckin) {
       if (set.lat != null) { startGps(); initMap(); } else updateGps();
