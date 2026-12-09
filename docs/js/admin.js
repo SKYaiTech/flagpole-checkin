@@ -13,12 +13,9 @@
     teacher_unbind_line: "ยกเลิกการผูก LINE", teacher_activate: "เปิดใช้งานครู", teacher_deactivate: "ปิดใช้งานครู", teacher_delete: "ลบครู",
     attendance_set: "บันทึก/แก้ไขการเช็กชื่อ", attendance_bulk_set: "บันทึกสถานะหลายคน", attendance_delete: "ลบบันทึกการเช็กชื่อ",
     settings_save: "แก้ไขการตั้งค่า", holiday_add: "เพิ่มวันหยุด", holiday_delete: "ลบวันหยุด",
-    request_create: "ส่งคำขอแก้ไขย้อนหลัง", request_approve: "อนุมัติคำขอ", request_reject: "ปฏิเสธคำขอ", request_cancel: "ยกเลิกคำขอ",
-    approver_create: "เพิ่มผู้อนุมัติ", approver_delete: "ลบผู้อนุมัติ", approver_reset_password: "รีเซ็ตรหัสผ่านผู้อนุมัติ",
+    request_create: "ครูส่งคำขอแก้ไข", request_approve: "อนุมัติคำขอ", request_reject: "ปฏิเสธคำขอ", request_cancel: "ยกเลิกคำขอ",
+    approver_create: "เพิ่มรองผู้อำนวยการ", approver_delete: "ลบรองผู้อำนวยการ", approver_reset_password: "รีเซ็ตรหัสผ่านรองผู้อำนวยการ",
   };
-  // แก้ย้อนหลัง (วันก่อนวันนี้) ต้องส่งคำขอ ถ้าเปิดโหมดอนุมัติ
-  const needApproval = (date) => !!(A.settings && A.settings.approval_required && !A.isApprover && date && date < bkkToday());
-  const APPROVAL_NOTE = "วันที่นี้เป็นวันย้อนหลัง และเปิดโหมดอนุมัติอยู่ — การแก้ไขจะถูกส่งเป็นคำขอให้ผู้อนุมัติพิจารณา ข้อมูลจะยังไม่เปลี่ยนจนกว่าจะอนุมัติ";
 
   // ================================================================ ตัวช่วย
   const loaded = {};
@@ -140,13 +137,13 @@
   }
 
   // ================================================================ โครงหน้า
-  const NAV_ADMIN = [["dashboard", "📊", "ภาพรวมวันนี้"], ["records", "🗂️", "ข้อมูลเช็กชื่อ"], ["requests", "✅", "คำขออนุมัติ"], ["teachers", "👥", "จัดการครู"], ["reports", "🖨️", "รายงาน"], ["backup", "💾", "สำรองข้อมูล"], ["settings", "⚙️", "ตั้งค่า"], ["audit", "📜", "บันทึกกิจกรรม"]];
-  const NAV_APPROVER = [["requests", "✅", "คำขออนุมัติ"], ["dashboard", "📊", "ภาพรวมวันนี้ (ดูอย่างเดียว)"], ["records", "🗂️", "ข้อมูลเช็กชื่อ (ดูอย่างเดียว)"], ["reports", "🖨️", "รายงาน"], ["audit", "📜", "บันทึกกิจกรรม"]];
+  const NAV_ADMIN = [["dashboard", "📊", "ภาพรวมวันนี้"], ["records", "🗂️", "ข้อมูลเช็กชื่อ"], ["requests", "✅", "คำขอจากครู"], ["teachers", "👥", "จัดการครู"], ["reports", "🖨️", "รายงาน"], ["backup", "💾", "สำรองข้อมูล"], ["settings", "⚙️", "ตั้งค่า"], ["audit", "📜", "บันทึกกิจกรรม"]];
+  const NAV_APPROVER = [["requests", "✅", "คำขอจากครู"], ["dashboard", "📊", "ภาพรวมวันนี้ (ดูอย่างเดียว)"], ["records", "🗂️", "ข้อมูลเช็กชื่อ (ดูอย่างเดียว)"], ["reports", "🖨️", "รายงาน"], ["audit", "📜", "บันทึกกิจกรรม"]];
   const APPROVER_VIEWS = NAV_APPROVER.map((x) => x[0]);
   function renderShell() {
     const nav = A.isApprover ? NAV_APPROVER : NAV_ADMIN;
     $("#app").innerHTML = `<div class="shell ${A.isApprover ? "role-approver" : ""}"><aside class="side">
-      <div class="brand">${esc(cfg.APP_TITLE)}<small>${A.isApprover ? "ผู้อนุมัติ" : "ผู้ดูแลระบบ"} · ${esc(A.settings.school_name)}</small></div>
+      <div class="brand">${esc(cfg.APP_TITLE)}<small>${A.isApprover ? "รองผู้อำนวยการ" : "ผู้ดูแลระบบ"} · ${esc(A.settings.school_name)}</small></div>
       ${nav.map(([k, ic, l]) => `<button class="nav" data-view="${k}"><span>${ic}</span>${l}${k === "requests" ? '<span class="nbadge" id="nbReq" hidden></span>' : ""}</button>`).join("")}
       <div class="foot">${A.isApprover && A.adminRow.display_name ? esc(A.adminRow.display_name) + "<br>" : ""}${esc(A.user.email)}<br>
         ${A.isApprover ? '<button class="link" style="color:#cbd5e1;padding:4px 0" id="chgPwBtn">เปลี่ยนรหัสผ่าน</button><br>' : ""}<button class="link" style="color:#cbd5e1;padding:4px 0" id="logoutBtn">ออกจากระบบ</button></div>
@@ -279,8 +276,8 @@
       <form id="bf"><label>สถานะ</label><select id="bStatus">${statusOptions("official", ["present", "late"])}</select>
       <label>หมายเหตุ (ไม่บังคับ ยกเว้นสถานะ "หมายเหตุ")</label><input id="bNote" maxlength="300" placeholder="เช่น ไปอบรมที่โรงเรียน…">
       <label>เหตุผลที่บันทึก (จำเป็น — เก็บในบันทึกกิจกรรม)</label><input id="bReason" maxlength="200" placeholder="เช่น ตามหนังสือสั่งการที่ …/2569">
-      <p class="hint">ครูที่มีบันทึกของวันนี้อยู่แล้วจะถูกแทนที่ด้วยสถานะใหม่</p>${needApproval(date) ? alertBox("warn", APPROVAL_NOTE) : ""}<div id="bMsg"></div>
-      <div class="modal-foot"><button type="button" class="btn" id="bCancel">ยกเลิก</button><button class="btn btn-primary" id="bSave">${needApproval(date) ? "ส่งคำขอ" : "บันทึก"}</button></div></form>`);
+      <p class="hint">ครูที่มีบันทึกของวันนี้อยู่แล้วจะถูกแทนที่ด้วยสถานะใหม่</p><div id="bMsg"></div>
+      <div class="modal-foot"><button type="button" class="btn" id="bCancel">ยกเลิก</button><button class="btn btn-primary" id="bSave">บันทึก</button></div></form>`);
     $("#bCancel", body).onclick = modal.close;
     $("#bf", body).onsubmit = async (e) => {
       e.preventDefault();
@@ -288,7 +285,7 @@
       const r = await callAdmin("attendance_bulk_set", { teacher_ids: ids, date, status: $("#bStatus", body).value, note: $("#bNote", body).value, reason: $("#bReason", body).value });
       if (!r.ok) { setBusy(btn, false); $("#bMsg", body).innerHTML = alertBox("err", r.error); return; }
       modal.close(); A.sel = new Set(); drawDash();
-      if (r.pending) { toast("ส่งคำขอแล้ว รอผู้อนุมัติพิจารณา"); refreshPending(); } else toast(`บันทึกแล้ว ${r.saved} คน`);
+      toast(`บันทึกแล้ว ${r.saved} คน`);
     };
   }
 
@@ -306,36 +303,29 @@
         <label>หมายเหตุ</label><input id="rN" maxlength="300" value="${esc(record ? record.note : "")}" placeholder="ข้อความที่จะแสดงในรายงาน">
         <label>เหตุผลที่แก้ไข (จำเป็น — เก็บในบันทึกกิจกรรม)</label><input id="rR" maxlength="200" placeholder="เช่น GPS ขัดข้อง ครูมาจริงตามที่ตรวจสอบ">
         ${isNew ? `<p class="hint">ถ้าครูคนนั้นมีบันทึกของวันดังกล่าวอยู่แล้ว จะถูกแทนที่</p>` : ""}
-        <div id="rApNote"></div><div id="rMsg"></div>
-        <div class="modal-foot">${record ? `<button type="button" class="btn btn-danger" id="rDel" style="margin-right:auto">${needApproval(date) ? "ขอลบบันทึกนี้" : "ลบบันทึกนี้"}</button>` : ""}
+        <div id="rMsg"></div>
+        <div class="modal-foot">${record ? `<button type="button" class="btn btn-danger" id="rDel" style="margin-right:auto">ลบบันทึกนี้</button>` : ""}
           <button type="button" class="btn" id="rCancel">ยกเลิก</button><button class="btn btn-primary" id="rSave">บันทึก</button></div>
       </form>`);
     const syncTime = () => { const s = $("#rS", body).value; $("#rTimeBox", body).style.display = s === "present" || s === "late" ? "" : "none"; };
     $("#rS", body).onchange = syncTime; syncTime();
     $("#rCancel", body).onclick = modal.close;
     const ids = () => ({ teacher_id: isNew ? $("#rT", body).value : teacherId, date: isNew ? $("#rD", body).value : date });
-    const syncAp = () => {
-      const need = needApproval(ids().date);
-      $("#rApNote", body).innerHTML = need ? alertBox("warn", APPROVAL_NOTE) : "";
-      $("#rSave", body).textContent = need ? "ส่งคำขอ" : "บันทึก";
-    };
-    if (isNew) $("#rD", body).onchange = syncAp;
-    syncAp();
     $("#rf", body).onsubmit = async (e) => {
       e.preventDefault();
       const btn = $("#rSave", body); setBusy(btn, true, "กำลังบันทึก…");
       const r = await callAdmin("attendance_set", { ...ids(), status: $("#rS", body).value, checkin_time: $("#rTime", body).value || null, note: $("#rN", body).value, reason: $("#rR", body).value });
       if (!r.ok) { setBusy(btn, false); $("#rMsg", body).innerHTML = alertBox("err", r.error); return; }
-      modal.close(); toast(r.pending ? "ส่งคำขอแล้ว รอผู้อนุมัติพิจารณา" : "บันทึกแล้ว"); if (r.pending) refreshPending(); onDone && onDone();
+      modal.close(); toast("บันทึกแล้ว"); onDone && onDone();
     };
     const del = $("#rDel", body);
     if (del) del.onclick = async () => {
       if (!$("#rR", body).value.trim()) { $("#rMsg", body).innerHTML = alertBox("err", "กรุณาระบุเหตุผลในช่องด้านบนก่อนลบ"); return; }
-      if (!confirm(needApproval(ids().date) ? "ส่งคำขอลบบันทึกนี้ให้ผู้อนุมัติใช่หรือไม่?" : "ลบบันทึกนี้ใช่หรือไม่?")) return;
+      if (!confirm("ลบบันทึกนี้ใช่หรือไม่?")) return;
       setBusy(del, true);
       const r = await callAdmin("attendance_delete", { ...ids(), reason: $("#rR", body).value });
       if (!r.ok) { setBusy(del, false); $("#rMsg", body).innerHTML = alertBox("err", r.error); return; }
-      modal.close(); toast(r.pending ? "ส่งคำขอลบแล้ว รอผู้อนุมัติพิจารณา" : "ลบแล้ว"); if (r.pending) refreshPending(); onDone && onDone();
+      modal.close(); toast("ลบแล้ว"); onDone && onDone();
     };
   }
 
@@ -757,9 +747,9 @@
         <div class="row2"><div><label>ชื่อผู้อำนวยการ</label><input id="sDir" value="${esc(s.director_name)}"></div><div><label>ตำแหน่งใต้ลายเซ็น</label><input id="sDirT" value="${esc(s.director_title)}"></div></div>
         <div class="row2"><div><label>ตำแหน่งผู้ตรวจ</label><input id="sIns" value="${esc(s.inspector_title)}"></div><div><label>โลโก้ (ไม่บังคับ)</label><input id="sLogo" value="${esc(s.logo_url)}" placeholder="เช่น assets/logo.png"></div></div>
         <p class="hint">โลโก้: วางไฟล์ภาพไว้ในโฟลเดอร์ docs/assets ของ repository แล้วใส่ชื่อไฟล์ เช่น assets/logo.png</p></div>
-      <div class="card"><h2>✅ โหมดอนุมัติการแก้ไขย้อนหลัง</h2>
-        <label class="check"><input type="checkbox" id="sApp" ${s.approval_required ? "checked" : ""}> <span>การแก้ไข/ลบข้อมูลเช็กชื่อ <b>ของวันก่อนวันนี้</b> ต้องส่งคำขอให้ผู้อนุมัติกดอนุมัติก่อน</span></label>
-        <p class="hint">เมื่อเปิด: ผู้ดูแลแก้ข้อมูลย้อนหลังเองไม่ได้ ต้องส่งคำขอพร้อมเหตุผล แล้วผู้อนุมัติ (เช่น รองผู้อำนวยการ) เข้าสู่ระบบมากดอนุมัติ — ข้อมูลของวันนี้และวันถัดไปยังแก้ได้ทันที · ต้องมีบัญชีผู้อนุมัติอย่างน้อย 1 บัญชีก่อน (ดูด้านล่าง)</p></div>
+      <div class="card"><h2>🙋 คำขอแก้ไขการเช็กชื่อจากครู</h2>
+        <label class="check"><input type="checkbox" id="sApp" ${s.allow_teacher_requests !== false ? "checked" : ""}> <span>อนุญาตให้ครูส่งคำขอแก้ไขการเช็กชื่อผ่านระบบ (เช่น ลืมเช็กชื่อ) เพื่อให้รองผู้อำนวยการพิจารณา</span></label>
+        <p class="hint">ครูขอได้ย้อนหลังไม่เกิน 60 วัน เฉพาะวันทำการ · ผู้ดูแลระบบยังแก้ข้อมูลได้ทันทีโดยไม่ต้องขออนุมัติ · เพิ่มบัญชีรองผู้อำนวยการ ได้ด้านล่าง</p></div>
       <div id="sMsg"></div>
       <button class="btn btn-primary" id="sSave">💾 บันทึกการตั้งค่า</button>
       </form>
@@ -769,13 +759,13 @@
         <div class="toolbar"><label>ตั้งแต่ <input type="date" id="hFrom"></label><label>ถึง <input type="date" id="hTo"></label><input id="hName" placeholder="ชื่อวันหยุด เช่น วันปิยมหาราช" style="min-width:240px"><button class="btn btn-primary btn-sm" id="hAdd">+ เพิ่ม</button></div>
         <div id="hList" class="mt"></div></div>
 
-      <div class="card"><h2>🧾 บัญชีผู้อนุมัติ</h2>
-        <p class="muted small">ผู้อนุมัติเข้าสู่ระบบที่หน้าแอดมินเดียวกัน (อีเมล + รหัสผ่าน) เห็นข้อมูลได้แต่แก้ไขไม่ได้ ทำได้เพียงอนุมัติหรือปฏิเสธคำขอ · สร้างบัญชีแยกให้แต่ละคน ไม่ควรใช้รหัสร่วมกัน</p>
+      <div class="card"><h2>🧾 บัญชีรองผู้อำนวยการ</h2>
+        <p class="muted small">รองผู้อำนวยการเข้าสู่ระบบที่หน้าแอดมินเดียวกัน (อีเมล + รหัสผ่าน) เห็นข้อมูลได้แต่แก้ไขไม่ได้ ทำได้เพียงอนุมัติหรือปฏิเสธคำขอ · สร้างบัญชีแยกให้แต่ละคน ไม่ควรใช้รหัสร่วมกัน</p>
         <div id="apList" class="muted">กำลังโหลด…</div>
         <form id="apAddForm" class="mt"><div class="row3"><div><label>อีเมล</label><input id="paEmail" type="email" autocomplete="off" placeholder="deputy@…"></div>
           <div><label>ชื่อและตำแหน่ง</label><input id="paName" maxlength="120" autocomplete="off" placeholder="เช่น นายสมชาย ใจดี รองผู้อำนวยการ"></div>
           <div><label>รหัสผ่านเริ่มต้น (≥ 8 ตัว)</label><input id="paPw" type="text" autocomplete="off"></div></div>
-          <div id="paMsg"></div><button class="btn btn-primary btn-sm mt" id="paBtn">+ เพิ่มผู้อนุมัติ</button></form></div>
+          <div id="paMsg"></div><button class="btn btn-primary btn-sm mt" id="paBtn">+ เพิ่มรองผู้อำนวยการ</button></form></div>
 
       <div class="card"><h2>🔐 เปลี่ยนรหัสผ่านผู้ดูแลระบบ</h2>
         <form id="apForm" class="row2" style="align-items:end"><div><label>รหัสผ่านใหม่ (อย่างน้อย 8 ตัวอักษร)</label><input id="apNew" type="password" autocomplete="new-password"></div><div><button class="btn" id="apBtn">เปลี่ยนรหัสผ่าน</button></div></form><div id="apMsg"></div></div>`;
@@ -803,7 +793,7 @@
       const b = e.target.closest("[data-ap]"); if (!b) return;
       const id = b.dataset.id, who = b.dataset.who;
       if (b.dataset.ap === "del") {
-        if (!confirm(`ลบบัญชีผู้อนุมัติ "${who}" ใช่หรือไม่?`)) return;
+        if (!confirm(`ลบบัญชีรองผู้อำนวยการ "${who}" ใช่หรือไม่?`)) return;
         const r = await callAdmin("approver_delete", { auth_user_id: id });
         if (!r.ok) return toast(r.error, "err");
         toast("ลบแล้ว"); drawApprovers();
@@ -811,7 +801,7 @@
         if (!confirm(`สร้างรหัสผ่านใหม่ให้ "${who}" ใช่หรือไม่? รหัสเดิมจะใช้ไม่ได้ทันที`)) return;
         const r = await callAdmin("approver_reset_password", { auth_user_id: id });
         if (!r.ok) return toast(r.error, "err");
-        showApproverCred(who, b.dataset.email, r.temp_password, "รหัสผ่านใหม่ของผู้อนุมัติ");
+        showApproverCred(who, b.dataset.email, r.temp_password, "รหัสผ่านใหม่ของรองผู้อำนวยการ");
       }
     };
   }
@@ -825,7 +815,7 @@
       ${r.rows.map((a) => `<tr><td>${esc(a.display_name)}</td><td>${esc(a.email)}</td><td class="right nowrap">
         <button class="btn btn-sm" data-ap="reset" data-id="${a.auth_user_id}" data-who="${esc(a.display_name || a.email)}" data-email="${esc(a.email)}">รีเซ็ตรหัสผ่าน</button>
         <button class="btn btn-sm btn-danger" data-ap="del" data-id="${a.auth_user_id}" data-who="${esc(a.display_name || a.email)}">ลบ</button></td></tr>`).join("")}</tbody></table></div>`
-      : `<p class="muted">ยังไม่มีบัญชีผู้อนุมัติ</p>`;
+      : `<p class="muted">ยังไม่มีบัญชีรองผู้อำนวยการ</p>`;
   }
   async function addApprover(e) {
     e.preventDefault();
@@ -837,13 +827,13 @@
     setBusy(btn, false);
     if (!r.ok) { msg.innerHTML = alertBox("err", r.error); return; }
     $("#apAddForm").reset(); drawApprovers();
-    showApproverCred(name, email, pw, "สร้างบัญชีผู้อนุมัติแล้ว");
+    showApproverCred(name, email, pw, "สร้างบัญชีรองผู้อำนวยการแล้ว");
   }
   function showApproverCred(name, email, pw, title) {
     const url = new URL("admin.html", location.href).href;
     const body = modal.open(title, `<p><b>${esc(name)}</b></p>
       <table class="tbl"><tbody><tr><td>ลิงก์เข้าสู่ระบบ</td><td class="small" style="word-break:break-all">${esc(url)}</td></tr><tr><td>อีเมล</td><td>${esc(email)}</td></tr><tr><td>รหัสผ่าน</td><td><div class="temp-pw" style="margin:0">${esc(pw)}</div></td></tr></tbody></table>
-      ${alertBox("warn", "รหัสผ่านนี้แสดงครั้งเดียว ส่งให้ผู้อนุมัติทางที่ปลอดภัย และแนะนำให้เปลี่ยนรหัสผ่านทันทีหลังเข้าสู่ระบบ (ปุ่ม \"เปลี่ยนรหัสผ่าน\" ที่มุมซ้ายล่าง)")}
+      ${alertBox("warn", "รหัสผ่านนี้แสดงครั้งเดียว ส่งให้รองผู้อำนวยการทางที่ปลอดภัย และแนะนำให้เปลี่ยนรหัสผ่านทันทีหลังเข้าสู่ระบบ (ปุ่ม \"เปลี่ยนรหัสผ่าน\" ที่มุมซ้ายล่าง)")}
       <div class="modal-foot"><button class="btn btn-primary" id="acClose">ปิด</button></div>`);
     $("#acClose", body).onclick = modal.close;
   }
@@ -886,7 +876,7 @@
     const wd = $$(".sWd").filter((c) => c.checked).map((c) => +c.value);
     const settings = {
       lat: $("#sLat").value.trim() === "" ? null : $("#sLat").value, lng: $("#sLng").value.trim() === "" ? null : $("#sLng").value,
-      radius_m: $("#sRad").value, max_accuracy_m: $("#sAcc").value, require_line: $("#sLine").checked, approval_required: $("#sApp").checked,
+      radius_m: $("#sRad").value, max_accuracy_m: $("#sAcc").value, require_line: $("#sLine").checked, allow_teacher_requests: $("#sApp").checked,
       open_time: $("#sOpen").value, ontime_until: $("#sOn").value, close_time: $("#sClose").value, work_days: wd,
       school_name: $("#sName").value, org_name: $("#sOrg").value, director_name: $("#sDir").value, director_title: $("#sDirT").value, inspector_title: $("#sIns").value, logo_url: $("#sLogo").value,
     };
@@ -928,10 +918,10 @@
   async function viewRequests() {
     const main = $("#main");
     main.innerHTML = `
-      <div class="page-head"><h1>คำขออนุมัติแก้ไขย้อนหลัง</h1>
+      <div class="page-head"><h1>คำขอแก้ไขการเช็กชื่อจากครู</h1>
         <div class="toolbar"><button class="btn btn-sm ${RQ.state === "pending" ? "btn-primary" : ""}" data-act="st" data-s="pending">รออนุมัติ</button>
         <button class="btn btn-sm ${RQ.state === "all" ? "btn-primary" : ""}" data-act="st" data-s="all">ทั้งหมด</button><button class="btn btn-sm" data-act="reload">⟳ รีเฟรช</button></div></div>
-      ${A.isApprover ? "" : A.settings.approval_required ? alertBox("info", "เปิดโหมดอนุมัติอยู่: การแก้ไข/ลบข้อมูลเช็กชื่อของวันก่อนวันนี้จะมาอยู่ที่หน้านี้ รอผู้อนุมัติกดอนุมัติ — ยกเลิกคำขอที่ยังรออยู่ได้") : alertBox("warn", "ยังไม่ได้เปิดโหมดอนุมัติ — แก้ข้อมูลย้อนหลังได้ทันทีโดยไม่ต้องขออนุมัติ (เปิดได้ที่ ตั้งค่า → โหมดอนุมัติ หลังเพิ่มบัญชีผู้อนุมัติแล้ว)")}
+      ${A.isApprover ? "" : alertBox("info", "คำขอที่ครูส่งมาจะอยู่ที่หน้านี้ รองผู้อำนวยการ เป็นผู้พิจารณา — ผู้ดูแลระบบอนุมัติ/ปฏิเสธแทนได้เมื่อรองผู้อำนวยการไม่อยู่ และแก้ข้อมูลเองได้ทันทีที่เมนู \"ข้อมูลเช็กชื่อ\"")}
       <div id="qBody" class="muted">กำลังโหลด…</div>`;
     main.onclick = (e) => {
       const b = e.target.closest("[data-act]"); if (!b) return;
@@ -954,16 +944,14 @@
     const body = $("#qBody"); if (!body) return;
     body.className = "";
     body.innerHTML = `<p class="muted small">${RQ.state === "pending" ? "รออนุมัติ" : "ล่าสุด"} ${RQ.rows.length.toLocaleString()} รายการ</p>
-      <div class="tbl-wrap"><table class="tbl"><thead><tr><th>ส่งเมื่อ</th><th>ผู้ขอ</th><th>วันที่ที่ขอแก้</th><th>รายการ</th><th>เหตุผลของผู้ขอ</th><th>สถานะ</th><th></th></tr></thead><tbody>
+      <div class="tbl-wrap"><table class="tbl"><thead><tr><th>ส่งเมื่อ</th><th>ครูผู้ขอ</th><th>วันที่ที่ขอแก้</th><th>รายการ</th><th>เหตุผลของผู้ขอ</th><th>สถานะ</th><th></th></tr></thead><tbody>
       ${RQ.rows.map((q) => { const [cls, lb] = STATE_TAG[q.state] || ["", q.state]; return `<tr>
-        <td class="nowrap small">${whenTxt(q.created_at)}</td><td class="small">${esc(q.requested_by_email || "")}</td>
+        <td class="nowrap small">${whenTxt(q.created_at)}</td><td class="small">${esc((q.summary && q.summary.name) || q.requested_by_email || "")}${q.summary && q.summary.homeroom ? `<div class="muted">ประจำชั้น ${esc(q.summary.homeroom)}</div>` : ""}</td>
         <td class="nowrap">${thaiDate(q.date, { short: true, weekday: true })}<div class="muted small">${KIND_LABEL[q.kind] || q.kind}</div></td>
         <td>${reqDetail(q)}</td><td>${esc(q.reason)}</td>
         <td><span class="tag ${cls}">${lb}</span>${q.state !== "pending" && q.decided_at ? `<div class="muted small">${esc(q.decided_by_email || "")}<br>${whenTxt(q.decided_at)}${q.decision_note ? "<br>“" + esc(q.decision_note) + "”" : ""}</div>` : ""}
           ${q.state === "pending" && q.apply_error ? `<div class="small" style="color:#b91c1c">อนุมัติไม่สำเร็จครั้งก่อน: ${esc(q.apply_error)}</div>` : ""}</td>
-        <td class="right nowrap">${q.state !== "pending" ? "" : A.isApprover
-          ? `<button class="btn btn-sm btn-primary" data-act="approve" data-id="${q.id}">อนุมัติ</button> <button class="btn btn-sm btn-danger" data-act="reject" data-id="${q.id}">ปฏิเสธ</button>`
-          : `<button class="btn btn-sm" data-act="cancelq" data-id="${q.id}">ยกเลิกคำขอ</button>`}</td></tr>`; }).join("") || `<tr><td colspan="7" class="center muted" style="padding:24px">${RQ.state === "pending" ? "ไม่มีคำขอที่รออนุมัติ" : "ยังไม่มีคำขอ"}</td></tr>`}
+        <td class="right nowrap">${q.state !== "pending" ? "" : `<button class="btn btn-sm btn-primary" data-act="approve" data-id="${q.id}">อนุมัติ</button> <button class="btn btn-sm btn-danger" data-act="reject" data-id="${q.id}">ปฏิเสธ</button>${A.isApprover ? "" : ` <button class="btn btn-sm" data-act="cancelq" data-id="${q.id}">ยกเลิก</button>`}`}</td></tr>`; }).join("") || `<tr><td colspan="7" class="center muted" style="padding:24px">${RQ.state === "pending" ? "ไม่มีคำขอที่รออนุมัติ" : "ยังไม่มีคำขอ"}</td></tr>`}
       </tbody></table></div>`;
   }
   function openDecide(q, act) {
@@ -971,9 +959,9 @@
     const approve = act === "approve";
     const body = modal.open(approve ? "อนุมัติคำขอ" : "ปฏิเสธคำขอ", `
       <p><b>${thaiDate(q.date, { weekday: true })}</b> · ${KIND_LABEL[q.kind] || ""}</p>
-      <div class="card" style="margin-bottom:10px">${reqDetail(q)}<div class="small mt">เหตุผลของผู้ขอ: ${esc(q.reason)}<br>ผู้ขอ: ${esc(q.requested_by_email || "")}</div></div>
-      <form id="df"><label>${approve ? "หมายเหตุของผู้อนุมัติ (ไม่บังคับ)" : "เหตุผลที่ปฏิเสธ (จำเป็น)"}</label><input id="dNote" maxlength="300">
-      ${approve ? '<p class="hint">เมื่ออนุมัติ ระบบจะแก้ข้อมูลเช็กชื่อตามคำขอทันที และบันทึกชื่อผู้ขอ/ผู้อนุมัติไว้ในบันทึกกิจกรรม</p>' : ""}<div id="dMsg"></div>
+      <div class="card" style="margin-bottom:10px">${reqDetail(q)}<div class="small mt">เหตุผลของผู้ขอ: ${esc(q.reason)}<br>ครูผู้ขอ: ${esc((q.summary && q.summary.name) || q.requested_by_email || "")}</div></div>
+      <form id="df"><label>${approve ? "หมายเหตุของรองผู้อำนวยการ (ไม่บังคับ)" : "เหตุผลที่ปฏิเสธ (จำเป็น)"}</label><input id="dNote" maxlength="300">
+      ${approve ? '<p class="hint">เมื่ออนุมัติ ระบบจะแก้ข้อมูลเช็กชื่อของครูตามคำขอทันที และบันทึกชื่อครูผู้ขอ/รองผู้อำนวยการไว้ในบันทึกกิจกรรม</p>' : ""}<div id="dMsg"></div>
       <div class="modal-foot"><button type="button" class="btn" id="dCancel">ปิด</button><button class="btn ${approve ? "btn-primary" : "btn-danger"}" id="dSave">${approve ? "ยืนยันอนุมัติ" : "ยืนยันปฏิเสธ"}</button></div></form>`);
     $("#dCancel", body).onclick = modal.close;
     $("#df", body).onsubmit = async (e) => {
