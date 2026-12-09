@@ -15,6 +15,39 @@
   const st = (s) => ST[s] || s;
 
   const EXACT = {
+    // ---- ขอแก้ไขการเช็กชื่อ
+    "ขอแก้ไขการเช็กชื่อ": "Request attendance correction",
+    "ขอแก้ไข": "Request correction",
+    "🙋 ลืมเช็กชื่อ? ขอแก้ไขการเช็กชื่อ": "🙋 Forgot to check in? Request a correction",
+    "ส่งคำขอถึงรองผู้อำนวยการ": "Send a request to the deputy director",
+    "ลืมเช็กชื่อหรือข้อมูลไม่ถูกต้อง? ส่งคำขอถึงรองผู้อำนวยการ ข้อมูลจะเปลี่ยนเมื่อได้รับอนุมัติ ขอได้ย้อนหลังไม่เกิน 60 วัน": "Forgot to check in, or something is wrong? Send a request to the deputy director (e.g. the deputy director). Your record changes once it is approved. You can request corrections up to 60 days back.",
+    "วันที่ต้องการแก้ไข": "Date to correct",
+    "สถานะที่ถูกต้อง": "Correct status",
+    "เวลาที่มาถึง (ไม่บังคับ)": "Arrival time (optional)",
+    "ข้อความหมายเหตุ (จำเป็น)": "Note text (required)",
+    "เหตุผลที่ขอแก้ไข (จำเป็น)": "Reason for the request (required)",
+    "เช่น ลืมเช็กชื่อเพราะติดประชุมนอกสถานที่": "e.g. forgot to check in because I was at an off-site meeting",
+    "ส่งคำขอ": "Submit request",
+    "ส่งคำขอแล้ว รอรองผู้อำนวยการพิจารณา": "Request sent. Waiting for the deputy director.",
+    "คำขอของฉัน": "My requests",
+    "ยังไม่มีคำขอ": "No requests yet",
+    "รออนุมัติ": "Pending", "อนุมัติแล้ว": "Approved", "ไม่อนุมัติ": "Not approved", "ยกเลิกแล้ว": "Cancelled",
+    "ยกเลิกคำขอ": "Cancel request",
+    "ยกเลิกคำขอนี้ใช่หรือไม่?": "Cancel this request?",
+    "ยกเลิกคำขอแล้ว": "Request cancelled",
+    "ผู้ดูแลระบบปิดการขอแก้ไขผ่านระบบ กรุณาติดต่อผู้ดูแลระบบโดยตรง": "Correction requests are turned off. Please contact the administrator directly.",
+    "ขอแก้ไขได้เฉพาะวันนี้และวันที่ผ่านมาแล้ว (ถ้าจะลา/ไปราชการล่วงหน้า ใช้เมนู \"แจ้งสถานะ\")": "You can only request corrections for today or past days. To report leave or official duty in advance, use the \"Report status\" menu.",
+    "วันที่นี้ก่อนวันเริ่มงานของคุณในระบบ": "This date is before your start date in the system.",
+    "วันที่นี้หลังวันสิ้นสุดการใช้งานของคุณในระบบ": "This date is after your end date in the system.",
+    "วันที่เลือกเป็นวันหยุด/ไม่ใช่วันทำการ ไม่ต้องเช็กชื่อ": "The selected date is a holiday or not a working day. No check-in needed.",
+    "กรุณาพิมพ์ข้อความหมายเหตุ": "Please type the note text.",
+    "กรุณาอธิบายเหตุผล เช่น ลืมเช็กชื่อเพราะ…": "Please explain the reason, e.g. I forgot to check in because…",
+    "รูปแบบเวลาไม่ถูกต้อง": "Invalid time format",
+    "คุณมีคำขอของวันที่เลือกที่รออนุมัติอยู่แล้ว — ยกเลิกคำขอเดิมก่อน หรือรอผลพิจารณา": "You already have a pending request for that date. Cancel it first or wait for the decision.",
+    "ส่งคำขอไม่สำเร็จ กรุณาลองใหม่": "Could not send the request. Please try again.",
+    "โหลดรายการคำขอไม่สำเร็จ": "Could not load your requests",
+    "ไม่พบคำขอนี้": "Request not found",
+    "คำขอนี้ได้รับการพิจารณาแล้ว ยกเลิกไม่ได้": "This request has already been decided and cannot be cancelled.",
     // ---- ทั่วไป / หน้าเข้าสู่ระบบ
     "เช็กชื่อครูหน้าเสาธง": "Teacher Flagpole Check-in",
     "กำลังโหลด…": "Loading…",
@@ -200,6 +233,11 @@
   // [regex, replacer] — ใช้กับข้อความที่มีตัวเลข/ชื่อแทรก
   const mDate = (d, mon, y) => `${d} ${MON_S[mon] || MON[mon] || mon} ${y}`;
   const PATTERNS = [
+    [/^เหตุผล: (.*)$/s, (m) => `Reason: ${m[1]}`],
+    [/^รองผู้อำนวยการ: (.*)$/s, (m) => `Deputy director: ${m[1]}`],
+    [/^ขอแก้ไขย้อนหลังได้ไม่เกิน (\d+) วัน หากเกินกว่านี้ให้ติดต่อผู้ดูแลระบบ$/, (m) => `You can request corrections up to ${m[1]} days back. For older dates, contact the administrator.`],
+    [/^วันนี้ยังเช็กชื่อหรือแจ้งสถานะได้ที่หน้าหลัก \(ขอแก้ไขได้หลัง (\d{1,2}:\d{2}) น\.\)$/, (m) => `You can still check in or report your status on the home screen today (corrections open after ${m[1]}).`],
+    [/^มีคำขอที่รออนุมัติได้พร้อมกันไม่เกิน (\d+) รายการ$/, (m) => `You can have at most ${m[1]} pending requests at a time.`],
     [/^เปิดการเชื่อมต่อ LINE ไม่สำเร็จ: (.*)$/s, (m) => `Could not connect to LINE: ${m[1]}`],
     [/^เข้าสู่ระบบไม่สำเร็จ: (.*)$/s, (m) => `Sign-in failed: ${tr(m[1])}`],
     [/^โหลดข้อมูลไม่สำเร็จ: (.*)$/s, (m) => `Could not load data: ${m[1]}`],
