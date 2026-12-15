@@ -186,3 +186,6 @@ body.teacher .topbar { padding-right: 84px; }
 .side button.nav .nbadge { margin-left: auto; background: #dc2626; color: #fff; border-radius: 999px; font-size: .72rem; min-width: 20px; height: 20px; line-height: 20px; padding: 0 6px; font-weight: 700; text-align: center; }
 .side button.nav .nbadge[hidden] { display: none; }
 .role-approver [data-act="edit"], .role-approver [data-act="bulk"], .role-approver [data-act="new"], .role-approver input.sel, .role-approver #selAll, .role-approver #bulk { display: none !important; }
+
+.logo-img { max-height: 84px; max-width: 160px; width: auto; height: auto; display: block; margin: 0 auto; }
+.topbar .brand-logo { height: 26px; vertical-align: middle; margin-right: 6px; }
