@@ -189,3 +189,6 @@ body.teacher .topbar { padding-right: 84px; }
 
 .logo-img { max-height: 84px; max-width: 160px; width: auto; height: auto; display: block; margin: 0 auto; }
 .topbar .brand-logo { height: 26px; vertical-align: middle; margin-right: 6px; }
+.help-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+.help-title { margin: 0; } .help-lang { display: flex; gap: 6px; }
+.help-sec h2 { font-size: 1.05rem; margin: 0 0 6px; } .help-list { margin: 0; padding-left: 20px; } .help-list li { margin: 5px 0; line-height: 1.5; }
