@@ -7,7 +7,7 @@
     dashDate: null, dashFilter: "all", sel: new Set(), timers: [], creds: [] };
   window.Admin = A;
 
-  const TEACHER_COLS = "id,auth_user_id,national_id_masked,prefix,first_name,last_name,job_title,department,homeroom,email,active,password_set,pdpa_accepted_at,line_user_id,line_display_name,line_bound_at,locked_until,sort_order,start_date,end_date,created_at";
+  const TEACHER_COLS = "id,auth_user_id,national_id_masked,prefix,first_name,last_name,job_title,department,homeroom,homeroom_level,homeroom_room,email,active,password_set,pdpa_accepted_at,line_user_id,line_display_name,line_bound_at,locked_until,sort_order,start_date,end_date,created_at";
   const ACTION_LABEL = {
     teacher_create: "เพิ่มครู", teacher_import: "นำเข้าครู", teacher_update: "แก้ไขข้อมูลครู", teacher_reset_password: "รีเซ็ตรหัสผ่านครู",
     teacher_unbind_line: "ยกเลิกการผูก LINE", teacher_activate: "เปิดใช้งานครู", teacher_deactivate: "ปิดใช้งานครู", teacher_delete: "ลบครู",
@@ -426,9 +426,9 @@
       return !q || (fullName(t) + " " + t.email + " " + t.job_title + " " + t.department + " " + (t.homeroom || "")).toLowerCase().includes(q);
     });
     $("#tCount").textContent = `แสดง ${list.length} จาก ${A.teachers.length} คน · ใช้งาน ${A.teachers.filter((t) => t.active).length} · ผูก LINE แล้ว ${A.teachers.filter((t) => t.line_user_id).length}`;
-    $("#tBody").innerHTML = `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>ที่</th><th>ชื่อ-สกุล</th><th>ตำแหน่ง / กลุ่มสาระ</th><th>ประจำชั้น</th><th>เลขบัตร</th><th>อีเมล</th><th>บัญชี</th><th>LINE</th><th></th></tr></thead><tbody>
+    $("#tBody").innerHTML = `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>ที่</th><th>ชื่อ-สกุล</th><th>ตำแหน่ง / กลุ่มสาระ</th><th>ชั้น ม.</th><th>ห้อง</th><th>เลขบัตร</th><th>อีเมล</th><th>บัญชี</th><th>LINE</th><th></th></tr></thead><tbody>
       ${list.map((t, i) => `<tr class="${t.active ? "" : "inactive"}"><td>${i + 1}</td><td class="nowrap"><b>${esc(fullName(t))}</b></td>
-        <td>${esc(t.job_title)}${t.department ? `<div class="small muted">${esc(t.department)}</div>` : ""}</td><td class="nowrap">${esc(t.homeroom || "")}</td><td class="nowrap">${esc(t.national_id_masked)}</td><td>${esc(t.email)}</td>
+        <td>${esc(t.job_title)}${t.department ? `<div class="small muted">${esc(t.department)}</div>` : ""}</td><td class="nowrap">${esc(t.homeroom_level || "")}</td><td class="nowrap">${esc(t.homeroom_room || "")}</td><td class="nowrap">${esc(t.national_id_masked)}</td><td>${esc(t.email)}</td>
         <td>${t.active ? `<span class="tag tag-ok">ใช้งาน</span>` : `<span class="tag tag-err">ปิดใช้งาน</span>`} ${t.password_set ? "" : `<span class="tag tag-warn" title="ยังใช้รหัสชั่วคราวอยู่">ยังไม่ตั้งรหัสเอง</span>`}</td>
         <td>${t.line_user_id ? `<span class="tag tag-ok" title="${esc(t.line_display_name || "")}">ผูกแล้ว</span>` : `<span class="tag">ยังไม่ผูก</span>`}</td>
         <td class="right"><details class="menu"><summary class="btn btn-sm">จัดการ ▾</summary><div class="pop">
@@ -450,7 +450,8 @@
           <div><label>ชื่อ</label><input id="fFirst" value="${esc(t ? t.first_name : "")}"></div><div><label>นามสกุล</label><input id="fLast" value="${esc(t ? t.last_name : "")}"></div></div>
         <div class="row2"><div><label>ตำแหน่ง / วิทยฐานะ</label><input id="fJob" value="${esc(t ? t.job_title : "")}" placeholder="เช่น ครู คศ.2"></div>
           <div><label>กลุ่มสาระ / ฝ่าย</label><input id="fDep" value="${esc(t ? t.department : "")}"></div></div>
-        <label>ห้องประจำชั้น <span class="muted small">(ถ้ามี เช่น ม.1/1)</span></label><input id="fHome" value="${esc(t ? t.homeroom || "" : "")}" placeholder="ม.1/1" maxlength="30">
+        <div class="row2"><div><label>ชั้น ม. ประจำชั้น <span class="muted small">(ถ้ามี)</span></label><select id="fLv"><option value="">— ไม่มี —</option>${[1,2,3,4,5,6].map((n) => `<option value="${n}"${t && String(t.homeroom_level) === String(n) ? " selected" : ""}>ม.${n}</option>`).join("")}</select></div>
+          <div><label>ห้อง</label><input id="fRoom" inputmode="numeric" maxlength="3" value="${esc(t ? t.homeroom_room || "" : "")}" placeholder="เช่น 1"></div></div>
         ${edit ? "" : `<label>รหัสผ่านเริ่มต้น <span class="muted small">(เว้นว่าง = ระบบสุ่มให้ · ต้องยาวอย่างน้อย 8 ตัว · ครูต้องตั้งรหัสใหม่เองตอนเข้าครั้งแรก)</span></label><input id="fPw" autocomplete="off" placeholder="เช่น school2569">`}
         <label>อีเมล (ใช้รับลิงก์ตั้งรหัสผ่านใหม่)</label><input id="fMail" type="email" value="${esc(t ? t.email : "")}">
         <div class="row3"><div><label>วันที่เริ่มนับ</label><input type="date" id="fStart" value="${t ? t.start_date : bkkToday()}"></div>
@@ -467,7 +468,7 @@
       e.preventDefault();
       const btn = $("#fSave", body), msg = $("#fMsg", body);
       const nid = $("#fNid", body).value.replace(/\D/g, "");
-      const fields = { prefix: $("#fPre", body).value, first_name: $("#fFirst", body).value, last_name: $("#fLast", body).value, job_title: $("#fJob", body).value, department: $("#fDep", body).value, homeroom: $("#fHome", body).value, email: $("#fMail", body).value, start_date: $("#fStart", body).value, sort_order: $("#fSort", body).value };
+      const fields = { prefix: $("#fPre", body).value, first_name: $("#fFirst", body).value, last_name: $("#fLast", body).value, job_title: $("#fJob", body).value, department: $("#fDep", body).value, homeroom_level: $("#fLv", body).value, homeroom_room: $("#fRoom", body).value, email: $("#fMail", body).value, start_date: $("#fStart", body).value, sort_order: $("#fSort", body).value };
       setBusy(btn, true, "กำลังบันทึก…");
       let r;
       if (edit) {
@@ -547,6 +548,8 @@
     job_title: ["ตำแหน่ง", "ตำแหน่ง/วิทยฐานะ", "job_title", "position"],
     department: ["กลุ่มสาระ/ฝ่าย", "กลุ่มสาระ", "ฝ่าย", "department"],
     homeroom: ["ห้องประจำชั้น", "ประจำชั้น", "ชั้นประจำ", "homeroom"],
+    homeroom_level: ["ชั้น", "ชั้น ม.", "ชั้นม.", "ระดับชั้น", "homeroom_level", "level"],
+    homeroom_room: ["ห้อง", "homeroom_room", "room"],
     password: ["รหัสผ่านเริ่มต้น", "รหัสผ่าน", "password"],
     email: ["อีเมล", "อีเมลล์", "email", "e-mail"],
     start_date: ["วันที่เริ่มนับ", "วันเริ่มนับ", "start_date"],
@@ -554,8 +557,8 @@
   };
   async function downloadTemplate() {
     const XLSX = await A.loadXlsx();
-    const aoa = [["เลขบัตรประชาชน", "คำนำหน้า", "ชื่อ", "นามสกุล", "ตำแหน่ง", "กลุ่มสาระ/ฝ่าย", "ห้องประจำชั้น (ไม่บังคับ)", "อีเมล", "รหัสผ่านเริ่มต้น (ไม่บังคับ)", "วันที่เริ่มนับ (ไม่บังคับ)", "ลำดับ (ไม่บังคับ)"],
-      ["'(ตัวอย่าง) 1101700230708", "นาย", "สมชาย", "ใจดี", "ครู คศ.2", "คณิตศาสตร์", "ม.1/1", "somchai@example.com", "", "", 1]];
+    const aoa = [["เลขบัตรประชาชน", "คำนำหน้า", "ชื่อ", "นามสกุล", "ตำแหน่ง", "กลุ่มสาระ/ฝ่าย", "ชั้น ม. (ไม่บังคับ)", "ห้อง (ไม่บังคับ)", "อีเมล", "รหัสผ่านเริ่มต้น (ไม่บังคับ)", "วันที่เริ่มนับ (ไม่บังคับ)", "ลำดับ (ไม่บังคับ)"],
+      ["'(ตัวอย่าง) 1101700230708", "นาย", "สมชาย", "ใจดี", "ครู คศ.2", "คณิตศาสตร์", 1, 1, "somchai@example.com", "", "", 1]];
     const ws = XLSX.utils.aoa_to_sheet(aoa); ws["!cols"] = [{ wch: 18 }, { wch: 10 }, { wch: 14 }, { wch: 14 }, { wch: 14 }, { wch: 16 }, { wch: 14 }, { wch: 26 }, { wch: 22 }, { wch: 22 }, { wch: 16 }];
     const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, "รายชื่อครู");
     XLSX.writeFile(wb, "แบบฟอร์มนำเข้ารายชื่อครู.xlsx");
@@ -576,7 +579,7 @@
       const nid = String(get("national_id")).replace(/\D/g, "");
       const sd = parseDateFlexible(get("start_date"));
       const row = { line: n + 2, national_id: nid, prefix: String(get("prefix")).trim(), first_name: String(get("first_name")).trim(), last_name: String(get("last_name")).trim(),
-        job_title: String(get("job_title")).trim(), department: String(get("department")).trim(), homeroom: String(get("homeroom")).trim(), password: String(get("password")).trim(), email: String(get("email")).trim().toLowerCase(), start_date: sd || undefined, sort_order: get("sort_order") === "" ? undefined : Number(get("sort_order")) };
+        job_title: String(get("job_title")).trim(), department: String(get("department")).trim(), homeroom: String(get("homeroom")).trim(), homeroom_level: String(get("homeroom_level")).trim(), homeroom_room: String(get("homeroom_room")).trim(), password: String(get("password")).trim(), email: String(get("email")).trim().toLowerCase(), start_date: sd || undefined, sort_order: get("sort_order") === "" ? undefined : Number(get("sort_order")) };
       const errs = [];
       if (nid.length < 4 || nid.length > 13) errs.push("เลขบัตรต้อง 13 หลัก (หรือรหัสชาวต่างชาติ 4-12 หลัก)");
       if (!row.first_name || !row.last_name) errs.push("ไม่มีชื่อ/นามสกุล");
@@ -591,7 +594,7 @@
   }
   function openImportModal() {
     const body = modal.open("นำเข้ารายชื่อครูจาก Excel", `
-      <p class="small">ใช้ไฟล์ .xlsx หรือ .csv ที่มีหัวตารางในแถวแรก คอลัมน์ที่จำเป็น: <b>เลขบัตรประชาชน, ชื่อ, นามสกุล, อีเมล</b> (ส่วน คำนำหน้า, ตำแหน่ง, กลุ่มสาระ/ฝ่าย, ห้องประจำชั้น, รหัสผ่านเริ่มต้น, วันที่เริ่มนับ, ลำดับ ไม่บังคับ)</p>
+      <p class="small">ใช้ไฟล์ .xlsx หรือ .csv ที่มีหัวตารางในแถวแรก คอลัมน์ที่จำเป็น: <b>เลขบัตรประชาชน, ชื่อ, นามสกุล, อีเมล</b> (ส่วน คำนำหน้า, ตำแหน่ง, กลุ่มสาระ/ฝ่าย, ชั้น ม., ห้อง, รหัสผ่านเริ่มต้น, วันที่เริ่มนับ, ลำดับ ไม่บังคับ)</p>
       <p class="hint">คอลัมน์ "รหัสผ่านเริ่มต้น" ในไฟล์ (ถ้ามี) ใช้เป็นรายคน · ถ้าไม่มีคอลัมน์นี้ จะใช้ช่อง "รหัสผ่านเริ่มต้นสำหรับทุกคน" ด้านล่าง · ถ้าไม่ระบุทั้งสองแบบ ระบบสุ่มให้รายคน · เลขบัตรและรหัสผ่านที่ขึ้นต้นด้วย 0 ให้ตั้งคอลัมน์เป็น "ข้อความ (Text)" ใน Excel ก่อนพิมพ์</p>
       <div class="toolbar"><button class="btn btn-sm" id="iTpl">📄 ดาวน์โหลดแบบฟอร์มตัวอย่าง</button></div>
       <label>รหัสผ่านเริ่มต้นสำหรับทุกคน <span class="muted small">(ไม่บังคับ · อย่างน้อย 8 ตัว · ใช้กับแถวที่ไม่มีรหัสในไฟล์)</span></label><input id="iDefPw" autocomplete="off" placeholder="เว้นว่าง = สุ่มให้รายคน">
@@ -684,8 +687,8 @@
         const att = await A.fetchAll(() => sb.from("attendance").select("*").order("date").order("id"));
         const wb = XLSX.utils.book_new();
         const add = (name, aoa) => XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(aoa), name);
-        add("ครู", [["ชื่อ-สกุล", "ตำแหน่ง", "กลุ่มสาระ/ฝ่าย", "ห้องประจำชั้น", "เลขบัตร(ปิดบัง)", "อีเมล", "สถานะบัญชี", "ผูก LINE", "ตั้งรหัสผ่านเอง", "วันที่เริ่มนับ", "วันที่สิ้นสุด", "ลำดับ"],
-          ...A.teachers.map((t) => [fullName(t), t.job_title, t.department, t.homeroom || "", t.national_id_masked, t.email, t.active ? "ใช้งาน" : "ปิด", t.line_user_id ? "ผูกแล้ว" : "ไม่ผูก", t.password_set ? "ใช่" : "ยังไม่", t.start_date, t.end_date || "", t.sort_order])]);
+        add("ครู", [["ชื่อ-สกุล", "ตำแหน่ง", "กลุ่มสาระ/ฝ่าย", "ชั้น ม.", "ห้อง", "เลขบัตร(ปิดบัง)", "อีเมล", "สถานะบัญชี", "ผูก LINE", "ตั้งรหัสผ่านเอง", "วันที่เริ่มนับ", "วันที่สิ้นสุด", "ลำดับ"],
+          ...A.teachers.map((t) => [fullName(t), t.job_title, t.department, t.homeroom_level || "", t.homeroom_room || "", t.national_id_masked, t.email, t.active ? "ใช้งาน" : "ปิด", t.line_user_id ? "ผูกแล้ว" : "ไม่ผูก", t.password_set ? "ใช่" : "ยังไม่", t.start_date, t.end_date || "", t.sort_order])]);
         add("เช็กชื่อ", [["วันที่", "ชื่อ-สกุล", "สถานะ", "เวลา", "ห่างเสาธง(ม.)", "หมายเหตุ", "ที่มา"],
           ...att.map((r) => { const t = A.tmap.get(r.teacher_id); return [r.date, t ? fullName(t) : "(ลบแล้ว)", STATUS[r.status].label, fmtTime(r.checkin_at), r.distance_m != null ? Math.round(r.distance_m) : "", r.note, SOURCE_LABEL[r.source]]; })]);
         add("วันหยุด", [["วันที่", "ชื่อวันหยุด"], ...[...A.holidays].map(([d, n]) => [d, n])]);
