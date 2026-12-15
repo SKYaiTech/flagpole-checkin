@@ -88,6 +88,10 @@
   const fullName = (t) => `${t.prefix || ""}${t.first_name} ${t.last_name}`.trim();
   const sortTeachers = (arr) => arr.slice().sort((a, b) =>
     (a.sort_order - b.sort_order) || a.first_name.localeCompare(b.first_name, "th") || a.last_name.localeCompare(b.last_name, "th"));
+  // โลโก้โรงเรียน: วางไฟล์ไว้ที่ docs/assets/logo.png ถ้าไม่มีไฟล์จะแสดงอีโมจิแทนโดยอัตโนมัติ
+  function logoHtml(emoji, cls = "logo") {
+    return `<div class="${cls}"><img class="logo-img" src="assets/logo.png" alt="" onerror="this.parentNode.textContent=this.getAttribute('data-e')" data-e="${emoji}"></div>`;
+  }
   function formatNid(digits) {
     const d = String(digits).replace(/\D/g, "").slice(0, 13);
     if (d.length < 13) return d;   // รหัสชาวต่างชาติ/ยังพิมพ์ไม่ครบ: แสดงเป็นตัวเลขล้วน
@@ -143,7 +147,7 @@
   window.App = {
     cfg, STATUS, STATUS_KEYS, SOURCE_LABEL, TH_MONTHS, TH_MONTHS_SHORT, TH_DAYS, TH_DAYS_SHORT,
     esc, $, $$, pad, debounce, toast, bkkParts, bkkToday, addDays, dowOf, isoDow, datesBetween, ymd,
-    thaiDate, thaiMonthYear, monthRange, fmtTime, hhmm, parseDateFlexible, fullName, sortTeachers, formatNid,
+    thaiDate, thaiMonthYear, monthRange, fmtTime, hhmm, parseDateFlexible, fullName, sortTeachers, formatNid, logoHtml,
     download, makeClient, callFn, setBusy,
   };
 })();
