@@ -137,8 +137,8 @@
   }
 
   // ================================================================ โครงหน้า
-  const NAV_ADMIN = [["dashboard", "📊", "ภาพรวมวันนี้"], ["records", "🗂️", "ข้อมูลเช็กชื่อ"], ["requests", "✅", "คำขอจากครู"], ["teachers", "👥", "จัดการครู"], ["reports", "🖨️", "รายงาน"], ["backup", "💾", "สำรองข้อมูล"], ["settings", "⚙️", "ตั้งค่า"], ["audit", "📜", "บันทึกกิจกรรม"]];
-  const NAV_APPROVER = [["requests", "✅", "คำขอจากครู"], ["dashboard", "📊", "ภาพรวมวันนี้ (ดูอย่างเดียว)"], ["records", "🗂️", "ข้อมูลเช็กชื่อ (ดูอย่างเดียว)"], ["reports", "🖨️", "รายงาน"], ["audit", "📜", "บันทึกกิจกรรม"]];
+  const NAV_ADMIN = [["dashboard", "📊", "ภาพรวมวันนี้"], ["records", "🗂️", "ข้อมูลเช็กชื่อ"], ["requests", "✅", "คำขอจากครู"], ["teachers", "👥", "จัดการครู"], ["reports", "🖨️", "รายงาน"], ["backup", "💾", "สำรองข้อมูล"], ["settings", "⚙️", "ตั้งค่า"], ["audit", "📜", "บันทึกกิจกรรม"], ["help", "📖", "คู่มือการใช้งาน"]];
+  const NAV_APPROVER = [["requests", "✅", "คำขอจากครู"], ["dashboard", "📊", "ภาพรวมวันนี้ (ดูอย่างเดียว)"], ["records", "🗂️", "ข้อมูลเช็กชื่อ (ดูอย่างเดียว)"], ["reports", "🖨️", "รายงาน"], ["audit", "📜", "บันทึกกิจกรรม"], ["help", "📖", "คู่มือการใช้งาน"]];
   const APPROVER_VIEWS = NAV_APPROVER.map((x) => x[0]);
   function renderShell() {
     const nav = A.isApprover ? NAV_APPROVER : NAV_ADMIN;
@@ -179,7 +179,8 @@
   }
   function clearTimers() { A.timers.forEach(clearInterval); A.timers = []; }
   const reports = window.AdminReports(A);
-  const VIEWS = { dashboard: viewDashboard, records: viewRecords, requests: viewRequests, teachers: viewTeachers, reports: reports.view, backup: viewBackup, settings: viewSettings, audit: viewAudit };
+  const VIEWS = { dashboard: viewDashboard, records: viewRecords, requests: viewRequests, teachers: viewTeachers, reports: reports.view, backup: viewBackup, settings: viewSettings, audit: viewAudit, help: viewHelp };
+  function viewHelp() { const m = $("#main"); m.innerHTML = `<div id="helpBox"></div>`; App.mountHelp($("#helpBox"), A.isApprover ? "approver" : "admin"); }
   function go(view) {
     if (A.isApprover && !APPROVER_VIEWS.includes(view)) view = "requests";
     clearTimers(); A.view = view; A.sel = new Set();
