@@ -623,7 +623,8 @@
   // ------------------------------------------------------------------ โปรไฟล์
   function renderHelp() {
     shell(`<div id="helpBox"></div>`);
-    App.mountHelp($("#helpBox"), "teacher");
+    if (App.mountHelp) App.mountHelp($("#helpBox"), "teacher");
+    else $("#helpBox").innerHTML = alertBox("err", "ไม่พบไฟล์คู่มือ (help.js) — ให้ผู้ดูแลอัปโหลดไฟล์ docs/js/help.js แล้วรีเฟรชหน้า");
   }
   function renderProfile() {
     const me = S.me;
