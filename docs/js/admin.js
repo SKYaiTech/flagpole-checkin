@@ -180,7 +180,7 @@
   function clearTimers() { A.timers.forEach(clearInterval); A.timers = []; }
   const reports = window.AdminReports(A);
   const VIEWS = { dashboard: viewDashboard, records: viewRecords, requests: viewRequests, teachers: viewTeachers, reports: reports.view, backup: viewBackup, settings: viewSettings, audit: viewAudit, help: viewHelp };
-  function viewHelp() { const m = $("#main"); m.innerHTML = `<div id="helpBox"></div>`; App.mountHelp($("#helpBox"), A.isApprover ? "approver" : "admin"); }
+  function viewHelp() { const m = $("#main"); m.innerHTML = `<div id="helpBox"></div>`; if (App.mountHelp) App.mountHelp($("#helpBox"), A.isApprover ? "approver" : "admin"); else $("#helpBox").innerHTML = alertBox("err", "ไม่พบไฟล์คู่มือ (help.js) — อัปโหลดไฟล์ docs/js/help.js แล้วรีเฟรชหน้า (Ctrl+Shift+R)"); }
   function go(view) {
     if (A.isApprover && !APPROVER_VIEWS.includes(view)) view = "requests";
     clearTimers(); A.view = view; A.sel = new Set();
