@@ -1,7 +1,7 @@
 // หน้าครู (ใช้ผ่าน LINE LIFF บนมือถือเป็นหลัก)
 (() => {
   const { cfg, $, $$, esc, toast, STATUS, thaiDate, thaiMonthYear, monthRange, fmtTime, bkkParts, addDays, isoDow, dowOf,
-    datesBetween, fullName, formatNid, callFn, setBusy, TH_DAYS_SHORT, TH_MONTHS_SHORT } = App;
+    datesBetween, fullName, formatNid, logoHtml, callFn, setBusy, TH_DAYS_SHORT, TH_MONTHS_SHORT } = App;
   const sb = App.makeClient("attendance-teacher-auth");
   const app = document.getElementById("app");
   const S = { liff: false, liffErr: "", me: null, st: null, skew: 0, tab: "home", timers: [], watch: null, pos: null, hist: null };
@@ -90,7 +90,7 @@
   function showLogin() {
     app.innerHTML = `
     <div class="auth-wrap"><div class="auth-card">
-      <div class="logo">🏫</div>
+      ${logoHtml("🏫")}
       <h1>${esc(cfg.APP_TITLE)}</h1>
       <div class="sub">${esc(cfg.SCHOOL_NAME)}</div>
       ${S.liffErr ? `<div class="alert alert-warn small">${esc(S.liffErr)}</div>` : ""}
@@ -136,7 +136,7 @@
   function showForgot() {
     app.innerHTML = `
     <div class="auth-wrap"><div class="auth-card">
-      <div class="logo">🔑</div><h1>ลืมรหัสผ่าน</h1>
+      ${logoHtml("🔑")}<h1>ลืมรหัสผ่าน</h1>
       <p class="center muted">กรอกเลขบัตรประชาชน ระบบจะส่งลิงก์ตั้งรหัสผ่านใหม่ไปที่อีเมลที่ลงทะเบียนไว้กับโรงเรียน</p>
       <form id="fgForm">
         <label for="nid">เลขบัตรประชาชน 13 หลัก หรือรหัสผู้ใช้ (ชาวต่างชาติ)</label>
@@ -165,7 +165,7 @@
     const needPw = !S.me.password_set;
     app.innerHTML = `
     <div class="auth-wrap"><div class="auth-card">
-      <div class="logo">👋</div>
+      ${logoHtml("👋")}
       <h1>สวัสดี ${esc(fullName(S.me))}</h1>
       <p class="center muted">${needPw ? "ครั้งแรกที่เข้าระบบ กรุณาตั้งรหัสผ่านของคุณเอง" : "กรุณาอ่านและยอมรับข้อตกลงก่อนใช้งาน"}</p>
       <form id="setupForm">
