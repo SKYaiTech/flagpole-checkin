@@ -159,7 +159,7 @@
     "ยกเลิก": "Cancel", "ยกเลิกแล้ว": "Cancelled",
     // ---- โปรไฟล์
     "ข้อมูลของฉัน": "My information",
-    "ชื่อ-สกุล": "Name", "ตำแหน่ง": "Position", "กลุ่มสาระ/ฝ่าย": "Department", "ห้องประจำชั้น": "Homeroom",
+    "ชื่อ-สกุล": "Name", "ตำแหน่ง": "Position", "กลุ่มสาระ/ฝ่าย": "Department", "ห้องประจำชั้น": "Homeroom", "ชั้น ม. / ห้อง ประจำชั้น": "Homeroom (grade / room)",
     "เลขบัตร": "National ID", "อีเมล": "Email", "บัญชี LINE": "LINE account",
     "ผูกแล้ว": "Linked", "ยังไม่ผูก": "Not linked",
     "ต้องการแก้ไขข้อมูลหรือเปลี่ยนโทรศัพท์/บัญชี LINE ให้ติดต่อผู้ดูแลระบบ": "To change your details, phone, or LINE account, please contact the administrator.",
@@ -237,6 +237,8 @@
   // [regex, replacer] — ใช้กับข้อความที่มีตัวเลข/ชื่อแทรก
   const mDate = (d, mon, y) => `${d} ${MON_S[mon] || MON[mon] || mon} ${y}`;
   const PATTERNS = [
+    [/^ม\.(\d) ห้อง (\d+)$/, (m) => `Grade ${m[1]} Room ${m[2]}`],
+    [/^ม\.(\d)$/, (m) => `Grade ${m[1]}`],
     [/^เหตุผล: (.*)$/s, (m) => `Reason: ${m[1]}`],
     [/^รองผู้อำนวยการ: (.*)$/s, (m) => `Deputy director: ${m[1]}`],
     [/^ขอแก้ไขย้อนหลังได้ไม่เกิน (\d+) วัน หากเกินกว่านี้ให้ติดต่อผู้ดูแลระบบ$/, (m) => `You can request corrections up to ${m[1]} days back. For older dates, contact the administrator.`],
