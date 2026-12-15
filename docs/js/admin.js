@@ -444,8 +444,8 @@
     const edit = !!t;
     const body = modal.open(edit ? "แก้ไขข้อมูลครู" : "เพิ่มครู", `
       <form id="tf">
-        <label>เลขบัตรประชาชน 13 หลัก${edit ? ` <span class="muted small">(เว้นว่างถ้าไม่เปลี่ยน — ปัจจุบัน ${esc(t.national_id_masked)})</span>` : ""}</label>
-        <input id="fNid" inputmode="numeric" maxlength="17" placeholder="x-xxxx-xxxxx-xx-x" autocomplete="off">
+        <label>เลขบัตรประชาชน 13 หลัก หรือรหัสผู้ใช้ชาวต่างชาติ (ตัวเลข 4-12 หลัก เช่น 2001)${edit ? ` <span class="muted small">(เว้นว่างถ้าไม่เปลี่ยน — ปัจจุบัน ${esc(t.national_id_masked)})</span>` : ""}</label>
+        <input id="fNid" inputmode="numeric" maxlength="17" placeholder="x-xxxx-xxxxx-xx-x หรือ 2001" autocomplete="off">
         <div class="row3"><div><label>คำนำหน้า</label><input id="fPre" list="preList" value="${esc(t ? t.prefix : "")}"><datalist id="preList"><option>นาย</option><option>นาง</option><option>นางสาว</option><option>ดร.</option><option>ว่าที่ร้อยตรี</option></datalist></div>
           <div><label>ชื่อ</label><input id="fFirst" value="${esc(t ? t.first_name : "")}"></div><div><label>นามสกุล</label><input id="fLast" value="${esc(t ? t.last_name : "")}"></div></div>
         <div class="row2"><div><label>ตำแหน่ง / วิทยฐานะ</label><input id="fJob" value="${esc(t ? t.job_title : "")}" placeholder="เช่น ครู คศ.2"></div>
@@ -503,7 +503,7 @@
     const html = `<div class="slips">${list.map((c) => `<div class="slip">
       <div class="h">${esc(s.school_name)}<br>ใบแจ้งรหัสผ่านชั่วคราว — ระบบ${esc(cfg.APP_TITLE)}</div>
       <div><b>${esc(fullName(c))}</b>${c.job_title ? ` <span style="color:#444">(${esc(c.job_title)})</span>` : ""}</div>
-      <div>ชื่อผู้ใช้: <b>เลขบัตรประชาชน 13 หลักของท่าน</b></div>
+      <div>ชื่อผู้ใช้: <b>เลขบัตรประชาชน 13 หลักของท่าน (หรือรหัสผู้ใช้ที่แอดมินแจ้ง)</b></div>
       <div>รหัสผ่านชั่วคราว: <span class="pw">${esc(c.temp_password)}</span></div>
       <ol><li>เปิดลิงก์ในแอป LINE: ${esc(slipUrl())}</li><li>กรอกเลขบัตรประชาชนและรหัสผ่านชั่วคราวข้างต้น</li><li>ตั้งรหัสผ่านใหม่ของท่านเอง และยอมรับข้อตกลงการใช้ข้อมูล</li><li>ลืมรหัส: กด "ลืมรหัสผ่าน" ระบบจะส่งลิงก์ไปที่อีเมลที่ลงทะเบียนไว้</li></ol>
       <div style="font-size:11px;margin-top:3px">* ห้ามบอกรหัสผ่านแก่ผู้อื่น และควรทำลายใบนี้หลังตั้งรหัสผ่านใหม่แล้ว</div></div>`).join("")}</div>`;
@@ -578,7 +578,7 @@
       const row = { line: n + 2, national_id: nid, prefix: String(get("prefix")).trim(), first_name: String(get("first_name")).trim(), last_name: String(get("last_name")).trim(),
         job_title: String(get("job_title")).trim(), department: String(get("department")).trim(), homeroom: String(get("homeroom")).trim(), password: String(get("password")).trim(), email: String(get("email")).trim().toLowerCase(), start_date: sd || undefined, sort_order: get("sort_order") === "" ? undefined : Number(get("sort_order")) };
       const errs = [];
-      if (nid.length !== 13) errs.push("เลขบัตรไม่ครบ 13 หลัก");
+      if (nid.length < 4 || nid.length > 13) errs.push("เลขบัตรต้อง 13 หลัก (หรือรหัสชาวต่างชาติ 4-12 หลัก)");
       if (!row.first_name || !row.last_name) errs.push("ไม่มีชื่อ/นามสกุล");
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(row.email)) errs.push("อีเมลไม่ถูกต้อง");
       if (sd === undefined) errs.push("วันที่เริ่มนับไม่ถูกต้อง");
