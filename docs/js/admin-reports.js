@@ -8,7 +8,7 @@ window.AdminReports = function (A) {
   // ---------------------------------------------------------------- ส่วนประกอบรายงาน
   function header(title, sub) {
     const s = A.settings;
-    return `<div class="rp-head">${s.logo_url ? `<img src="${esc(s.logo_url)}" alt="">` : ""}
+    return `<div class="rp-head"><img src="${esc(s.logo_url || "assets/logo.png")}" alt="" onerror="this.style.display='none'">
       ${s.org_name ? `<div class="org">${esc(s.org_name)}</div>` : ""}
       <div class="school">${esc(s.school_name)}</div>
       <div class="title">${esc(title)}</div><div class="sub">${esc(sub)}</div></div>`;
