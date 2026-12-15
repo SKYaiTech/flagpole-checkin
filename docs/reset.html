@@ -8,6 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="icon" href="assets/logo.png">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body class="teacher" style="padding-bottom:0">
@@ -37,7 +38,7 @@
     }
     function showForm() {
       if (shown) return; shown = true;
-      card.innerHTML = `<div class="logo">🔑</div><h1>ตั้งรหัสผ่านใหม่</h1>
+      card.innerHTML = `${App.logoHtml("🔑")}<h1>ตั้งรหัสผ่านใหม่</h1>
         <form id="f">
           <label for="np">รหัสผ่านใหม่ (อย่างน้อย 8 ตัวอักษร)</label>
           <div class="pw"><input id="np" type="password" autocomplete="new-password"><button type="button" id="tg">แสดง</button></div>
