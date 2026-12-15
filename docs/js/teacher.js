@@ -96,7 +96,7 @@
       ${S.liffErr ? `<div class="alert alert-warn small">${esc(S.liffErr)}</div>` : ""}
       ${S.liff && !idToken() ? `<div class="alert alert-warn small">ไม่พบข้อมูลบัญชี LINE (ผู้ดูแลระบบควรตรวจว่า LIFF เปิดสิทธิ์ openid แล้ว)</div>` : ""}
       <form id="loginForm" autocomplete="on">
-        <label for="nid">เลขบัตรประชาชน 13 หลัก</label>
+        <label for="nid">เลขบัตรประชาชน 13 หลัก หรือรหัสผู้ใช้ (ชาวต่างชาติ)</label>
         <input id="nid" inputmode="numeric" autocomplete="username" placeholder="x-xxxx-xxxxx-xx-x" maxlength="17">
         <label for="pw">รหัสผ่าน</label>
         <div class="pw"><input id="pw" type="password" autocomplete="current-password"><button type="button" id="togglePw">แสดง</button></div>
@@ -115,7 +115,7 @@
     e.preventDefault();
     const nid = $("#nid").value.replace(/\D/g, ""), pw = $("#pw").value, msg = $("#msg"), btn = $("#loginBtn");
     msg.innerHTML = "";
-    if (nid.length !== 13) { msg.innerHTML = `<div class="alert alert-err">กรอกเลขบัตรประชาชนให้ครบ 13 หลัก</div>`; return; }
+    if (nid.length < 4 || nid.length > 13 || (nid.length > 12 && nid.length !== 13)) { msg.innerHTML = `<div class="alert alert-err">กรอกเลขบัตรประชาชน 13 หลัก หรือรหัสผู้ใช้ของคุณ</div>`; return; }
     if (!pw) { msg.innerHTML = `<div class="alert alert-err">กรอกรหัสผ่าน</div>`; return; }
     setBusy(btn, true, "กำลังเข้าสู่ระบบ…");
     const r = await callFn("auth", { action: "login", national_id: nid, password: pw, id_token: idToken() });
@@ -139,7 +139,7 @@
       <div class="logo">🔑</div><h1>ลืมรหัสผ่าน</h1>
       <p class="center muted">กรอกเลขบัตรประชาชน ระบบจะส่งลิงก์ตั้งรหัสผ่านใหม่ไปที่อีเมลที่ลงทะเบียนไว้กับโรงเรียน</p>
       <form id="fgForm">
-        <label for="nid">เลขบัตรประชาชน 13 หลัก</label>
+        <label for="nid">เลขบัตรประชาชน 13 หลัก หรือรหัสผู้ใช้ (ชาวต่างชาติ)</label>
         <input id="nid" inputmode="numeric" placeholder="x-xxxx-xxxxx-xx-x" maxlength="17">
         <div id="msg"></div>
         <button class="btn btn-primary btn-block mt" id="fgBtn">ส่งลิงก์ไปที่อีเมล</button>
@@ -152,7 +152,7 @@
     $("#fgForm").onsubmit = async (e) => {
       e.preventDefault();
       const nid = $("#nid").value.replace(/\D/g, ""), msg = $("#msg"), btn = $("#fgBtn");
-      if (nid.length !== 13) { msg.innerHTML = `<div class="alert alert-err">กรอกเลขบัตรประชาชนให้ครบ 13 หลัก</div>`; return; }
+      if (nid.length < 4 || nid.length > 13 || (nid.length > 12 && nid.length !== 13)) { msg.innerHTML = `<div class="alert alert-err">กรอกเลขบัตรประชาชน 13 หลัก หรือรหัสผู้ใช้ของคุณ</div>`; return; }
       setBusy(btn, true, "กำลังส่ง…");
       const r = await callFn("auth", { action: "forgot", national_id: nid });
       setBusy(btn, false);
