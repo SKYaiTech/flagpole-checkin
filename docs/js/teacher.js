@@ -72,7 +72,7 @@
   function go(tab) {
     stopLive(); S.tab = tab;
     const before = S.st ? JSON.stringify(S.st.record) : "";
-    ({ home: renderHome, history: renderHistory, report: renderReport, me: renderProfile })[tab]();
+    ({ home: renderHome, history: renderHistory, report: renderReport, me: renderProfile, help: renderHelp })[tab]();
     window.scrollTo(0, 0);
     // กลับมาหน้าหลัก: ดึงข้อมูลล่าสุดเงียบ ๆ (เช่น คำขอแก้ไขที่เพิ่งได้รับอนุมัติ) แล้ววาดใหม่ถ้าสถานะวันนี้เปลี่ยน
     if (tab === "home") loadMe().then((r) => { if (r && r.ok && S.tab === "home" && JSON.stringify(S.st.record) !== before) renderHome(); });
@@ -218,7 +218,7 @@
 
   // ------------------------------------------------------------------ โครงหน้า
   function shell(inner) {
-    const tabs = [["home", "🏠", "เช็กชื่อ"], ["history", "📅", "ประวัติ"], ["report", "📝", "แจ้งสถานะ"], ["me", "👤", "โปรไฟล์"]];
+    const tabs = [["home", "🏠", "เช็กชื่อ"], ["history", "📅", "ประวัติ"], ["report", "📝", "แจ้งสถานะ"], ["me", "👤", "โปรไฟล์"], ["help", "📖", "คู่มือ"]];
     app.innerHTML = `
       <header class="topbar"><div class="brand">${esc(cfg.APP_TITLE)}</div><div class="who">${esc(fullName(S.me))}</div></header>
       <main class="content">${inner}</main>
@@ -621,6 +621,10 @@
   }
 
   // ------------------------------------------------------------------ โปรไฟล์
+  function renderHelp() {
+    shell(`<div id="helpBox"></div>`);
+    App.mountHelp($("#helpBox"), "teacher");
+  }
   function renderProfile() {
     const me = S.me;
     shell(`
