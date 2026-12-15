@@ -90,6 +90,7 @@
     (a.sort_order - b.sort_order) || a.first_name.localeCompare(b.first_name, "th") || a.last_name.localeCompare(b.last_name, "th"));
   function formatNid(digits) {
     const d = String(digits).replace(/\D/g, "").slice(0, 13);
+    if (d.length < 13) return d;   // รหัสชาวต่างชาติ/ยังพิมพ์ไม่ครบ: แสดงเป็นตัวเลขล้วน
     const parts = [1, 4, 5, 2, 1]; const out = []; let i = 0;
     for (const n of parts) { if (i >= d.length) break; out.push(d.slice(i, i + n)); i += n; }
     return out.join("-");
