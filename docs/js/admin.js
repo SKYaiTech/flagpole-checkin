@@ -1,7 +1,7 @@
 // หน้าผู้ดูแลระบบ (ใช้บนคอมพิวเตอร์เป็นหลัก)
 (() => {
   const { cfg, $, $$, esc, toast, STATUS, STATUS_KEYS, SOURCE_LABEL, thaiDate, bkkToday, bkkParts, addDays, isoDow, dowOf, datesBetween,
-    fullName, sortTeachers, fmtTime, hhmm, parseDateFlexible, download, callFn, setBusy, debounce, formatNid, TH_DAYS_SHORT, TH_MONTHS } = App;
+    fullName, sortTeachers, fmtTime, hhmm, parseDateFlexible, download, callFn, setBusy, debounce, formatNid, logoHtml, TH_DAYS_SHORT, TH_MONTHS } = App;
   const sb = App.makeClient("attendance-admin-auth");
   const A = { sb, addDays, user: null, settings: null, holidays: new Map(), teachers: [], tmap: new Map(), view: "dashboard",
     dashDate: null, dashFilter: "all", sel: new Set(), timers: [], creds: [] };
@@ -99,7 +99,7 @@
     clearTimers(); stopPoll(); A.isApprover = false; A.pending = 0;
     $("#app").innerHTML = `
     <div class="auth-wrap"><div class="auth-card">
-      <div class="logo">🛠️</div><h1>ผู้ดูแลระบบ</h1><div class="sub">${esc(cfg.SCHOOL_NAME)}</div>
+      ${logoHtml("🛠️")}<h1>ผู้ดูแลระบบ</h1><div class="sub">${esc(cfg.SCHOOL_NAME)}</div>
       ${note ? alertBox("warn", note) : ""}
       <form id="aForm">
         <label for="aEmail">อีเมล</label><input id="aEmail" type="email" autocomplete="username">
@@ -749,7 +749,7 @@
         <div class="row2"><div><label>ชื่อโรงเรียน</label><input id="sName" value="${esc(s.school_name)}"></div><div><label>สังกัด (ไม่บังคับ)</label><input id="sOrg" value="${esc(s.org_name)}" placeholder="เช่น สำนักงานเขตพื้นที่การศึกษา…"></div></div>
         <div class="row2"><div><label>ชื่อผู้อำนวยการ</label><input id="sDir" value="${esc(s.director_name)}"></div><div><label>ตำแหน่งใต้ลายเซ็น</label><input id="sDirT" value="${esc(s.director_title)}"></div></div>
         <div class="row2"><div><label>ตำแหน่งผู้ตรวจ</label><input id="sIns" value="${esc(s.inspector_title)}"></div><div><label>โลโก้ (ไม่บังคับ)</label><input id="sLogo" value="${esc(s.logo_url)}" placeholder="เช่น assets/logo.png"></div></div>
-        <p class="hint">โลโก้: วางไฟล์ภาพไว้ในโฟลเดอร์ docs/assets ของ repository แล้วใส่ชื่อไฟล์ เช่น assets/logo.png</p></div>
+        <p class="hint">โลโก้: วางไฟล์ภาพชื่อ logo.png ไว้ในโฟลเดอร์ docs/assets ของ repository (ใช้กับหน้าเข้าสู่ระบบและรายงานโดยอัตโนมัติ) · ช่องนี้ใส่เฉพาะเมื่อต้องการใช้ไฟล์ชื่ออื่นในรายงาน</p></div>
       <div class="card"><h2>🙋 คำขอแก้ไขการเช็กชื่อจากครู</h2>
         <label class="check"><input type="checkbox" id="sApp" ${s.allow_teacher_requests !== false ? "checked" : ""}> <span>อนุญาตให้ครูส่งคำขอแก้ไขการเช็กชื่อผ่านระบบ (เช่น ลืมเช็กชื่อ) เพื่อให้รองผู้อำนวยการพิจารณา</span></label>
         <p class="hint">ครูขอได้ย้อนหลังไม่เกิน 60 วัน เฉพาะวันทำการ · ผู้ดูแลระบบยังแก้ข้อมูลได้ทันทีโดยไม่ต้องขออนุมัติ · เพิ่มบัญชีรองผู้อำนวยการ ได้ด้านล่าง</p></div>
