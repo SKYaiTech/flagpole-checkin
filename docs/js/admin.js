@@ -14,7 +14,7 @@
     attendance_set: "บันทึก/แก้ไขการเช็กชื่อ", attendance_bulk_set: "บันทึกสถานะหลายคน", attendance_delete: "ลบบันทึกการเช็กชื่อ",
     settings_save: "แก้ไขการตั้งค่า", holiday_add: "เพิ่มวันหยุด", holiday_delete: "ลบวันหยุด",
     request_create: "ครูส่งคำขอแก้ไข", request_approve: "อนุมัติคำขอ", request_reject: "ปฏิเสธคำขอ", request_cancel: "ยกเลิกคำขอ",
-    approver_create: "เพิ่มรองผู้อำนวยการ", approver_delete: "ลบรองผู้อำนวยการ", approver_reset_password: "รีเซ็ตรหัสผ่านรองผู้อำนวยการ",
+    approver_create: "เพิ่มรองผู้อำนวยการ", approver_delete: "ลบรองผู้อำนวยการ", approver_reset_password: "รีเซ็ตรหัสผ่านรองผู้อำนวยการ", change_own_password: "เปลี่ยนรหัสผ่านของตนเอง",
   };
 
   // ================================================================ ตัวช่วย
@@ -125,12 +125,40 @@
       $("#aMsg").innerHTML = error ? alertBox("err", "ส่งอีเมลไม่สำเร็จ: " + error.message) : alertBox("ok", "หากอีเมลนี้เป็นของผู้ดูแลระบบ จะได้รับลิงก์ตั้งรหัสผ่านใหม่");
     };
   }
+  // บังคับตั้งรหัสผ่านใหม่ (รองฯ ที่ยังใช้รหัสที่แอดมินตั้งให้)
+  function showForcePw(user) {
+    $("#app").innerHTML = `<div class="auth-wrap"><div class="auth-card">${logoHtml("🔑")}<h1>ตั้งรหัสผ่านใหม่</h1>
+      <p class="center small">เพื่อความปลอดภัย กรุณาตั้งรหัสผ่านของท่านเองก่อนเริ่มใช้งาน รหัสที่แอดมินให้ไว้จะใช้ต่อไม่ได้</p>
+      <form id="fpf">
+        <label for="fpCur">รหัสผ่านปัจจุบัน (ที่แอดมินให้)</label><input id="fpCur" type="password" autocomplete="current-password">
+        <label for="fpNew">รหัสผ่านใหม่ (อย่างน้อย 8 ตัวอักษร)</label><input id="fpNew" type="password" autocomplete="new-password">
+        <label for="fpNew2">ยืนยันรหัสผ่านใหม่</label><input id="fpNew2" type="password" autocomplete="new-password">
+        <div id="fpMsg"></div>
+        <button class="btn btn-primary btn-block mt" id="fpBtn">บันทึกรหัสผ่านใหม่</button>
+      </form>
+      <div class="center"><button class="link" id="fpOut">ออกจากระบบ</button></div></div></div>`;
+    $("#fpOut").onclick = async () => { await sb.auth.signOut(); A.user = null; showLogin(); };
+    $("#fpf").onsubmit = async (e) => {
+      e.preventDefault();
+      const msg = $("#fpMsg"), btn = $("#fpBtn"), cur = $("#fpCur").value, np = $("#fpNew").value;
+      if (!cur) { msg.innerHTML = alertBox("err", "กรอกรหัสผ่านปัจจุบัน"); return; }
+      if (np.length < 8) { msg.innerHTML = alertBox("err", "รหัสผ่านใหม่ต้องยาวอย่างน้อย 8 ตัวอักษร"); return; }
+      if (np !== $("#fpNew2").value) { msg.innerHTML = alertBox("err", "รหัสผ่านใหม่ทั้งสองช่องไม่ตรงกัน"); return; }
+      setBusy(btn, true, "กำลังบันทึก…");
+      const r = await callAdmin("change_own_password", { current_password: cur, new_password: np });
+      if (!r.ok) { setBusy(btn, false); msg.innerHTML = alertBox("err", r.error); return; }
+      const { data, error } = await sb.auth.signInWithPassword({ email: user.email, password: np });
+      if (error || !data.user) { showLogin("ตั้งรหัสผ่านเรียบร้อย กรุณาเข้าสู่ระบบด้วยรหัสใหม่"); return; }
+      await enter(data.user);
+    };
+  }
   async function enter(user) {
     const { data: adm } = await sb.from("admins").select("*").eq("auth_user_id", user.id).maybeSingle();
     if (!adm) { await sb.auth.signOut(); return false; }
     A.user = user;
     A.role = adm.role === "approver" ? "approver" : "admin"; A.isApprover = A.role === "approver"; A.adminRow = adm;
     if (A.isApprover) A.view = "requests";
+    if (A.isApprover && adm.password_set === false) { showForcePw(user); return true; }
     try { await loadBase(); } catch (e) { $("#app").innerHTML = `<div class="main">${alertBox("err", "โหลดข้อมูลไม่สำเร็จ: " + (e.message || e))}<button class="btn" onclick="location.reload()">ลองใหม่</button></div>`; return true; }
     renderShell(); go(A.view); refreshPending(); startPoll();
     return true;
@@ -166,15 +194,16 @@
   function startPoll() { stopPoll(); A.pollT = setInterval(() => { if (A.user && !modal.isOpen()) refreshPending(); }, 60000); }
   function stopPoll() { if (A.pollT) clearInterval(A.pollT); A.pollT = null; }
   function openChangePw() {
-    const body = modal.open("เปลี่ยนรหัสผ่าน", `<form id="cpf"><label>รหัสผ่านใหม่ (อย่างน้อย 8 ตัวอักษร)</label><input id="cpNew" type="password" autocomplete="new-password"><div id="cpMsg"></div>
+    const body = modal.open("เปลี่ยนรหัสผ่าน", `<form id="cpf"><label>รหัสผ่านปัจจุบัน</label><input id="cpCur" type="password" autocomplete="current-password"><label>รหัสผ่านใหม่ (อย่างน้อย 8 ตัวอักษร)</label><input id="cpNew" type="password" autocomplete="new-password"><div id="cpMsg"></div>
       <div class="modal-foot"><button type="button" class="btn" id="cpCancel">ปิด</button><button class="btn btn-primary" id="cpSave">เปลี่ยนรหัสผ่าน</button></div></form>`);
     $("#cpCancel", body).onclick = modal.close;
     $("#cpf", body).onsubmit = async (e) => {
       e.preventDefault(); const pw = $("#cpNew", body).value, msg = $("#cpMsg", body);
       if (pw.length < 8) { msg.innerHTML = alertBox("err", "รหัสผ่านต้องยาวอย่างน้อย 8 ตัวอักษร"); return; }
-      const { error } = await sb.auth.updateUser({ password: pw });
-      if (error) { msg.innerHTML = alertBox("err", "เปลี่ยนไม่สำเร็จ: " + error.message); return; }
-      modal.close(); toast("เปลี่ยนรหัสผ่านแล้ว");
+      const r = await callAdmin("change_own_password", { current_password: $("#cpCur", body).value, new_password: pw });
+      if (!r.ok) { msg.innerHTML = alertBox("err", r.error); return; }
+      const { error: le } = await sb.auth.signInWithPassword({ email: A.user.email, password: pw });
+      modal.close(); toast(le ? "เปลี่ยนรหัสผ่านแล้ว กรุณาเข้าสู่ระบบใหม่" : "เปลี่ยนรหัสผ่านแล้ว");
     };
   }
   function clearTimers() { A.timers.forEach(clearInterval); A.timers = []; }
@@ -815,8 +844,8 @@
     if (!$("#apList")) return;
     if (!r.ok) { box.innerHTML = alertBox("err", r.error); return; }
     box.className = "";
-    box.innerHTML = r.rows.length ? `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>ชื่อและตำแหน่ง</th><th>อีเมล</th><th></th></tr></thead><tbody>
-      ${r.rows.map((a) => `<tr><td>${esc(a.display_name)}</td><td>${esc(a.email)}</td><td class="right nowrap">
+    box.innerHTML = r.rows.length ? `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>ชื่อและตำแหน่ง</th><th>อีเมล</th><th>รหัสผ่าน</th><th></th></tr></thead><tbody>
+      ${r.rows.map((a) => `<tr><td>${esc(a.display_name)}</td><td>${esc(a.email)}</td><td>${a.password_set === false ? `<span class="tag tag-warn" title="ยังใช้รหัสที่แอดมินตั้งให้ ระบบจะบังคับให้เปลี่ยนตอนเข้าครั้งแรก">ยังไม่ตั้งรหัสเอง</span>` : `<span class="tag tag-ok">ตั้งรหัสเองแล้ว</span>`}</td><td class="right nowrap">
         <button class="btn btn-sm" data-ap="reset" data-id="${a.auth_user_id}" data-who="${esc(a.display_name || a.email)}" data-email="${esc(a.email)}">รีเซ็ตรหัสผ่าน</button>
         <button class="btn btn-sm btn-danger" data-ap="del" data-id="${a.auth_user_id}" data-who="${esc(a.display_name || a.email)}">ลบ</button></td></tr>`).join("")}</tbody></table></div>`
       : `<p class="muted">ยังไม่มีบัญชีรองผู้อำนวยการ</p>`;
@@ -837,7 +866,7 @@
     const url = new URL("admin.html", location.href).href;
     const body = modal.open(title, `<p><b>${esc(name)}</b></p>
       <table class="tbl"><tbody><tr><td>ลิงก์เข้าสู่ระบบ</td><td class="small" style="word-break:break-all">${esc(url)}</td></tr><tr><td>อีเมล</td><td>${esc(email)}</td></tr><tr><td>รหัสผ่าน</td><td><div class="temp-pw" style="margin:0">${esc(pw)}</div></td></tr></tbody></table>
-      ${alertBox("warn", "รหัสผ่านนี้แสดงครั้งเดียว ส่งให้รองผู้อำนวยการทางที่ปลอดภัย และแนะนำให้เปลี่ยนรหัสผ่านทันทีหลังเข้าสู่ระบบ (ปุ่ม \"เปลี่ยนรหัสผ่าน\" ที่มุมซ้ายล่าง)")}
+      ${alertBox("warn", "รหัสผ่านนี้แสดงครั้งเดียว ส่งให้รองผู้อำนวยการทางที่ปลอดภัย รองฯ จะถูกบังคับให้ตั้งรหัสผ่านใหม่เองตอนเข้าสู่ระบบครั้งแรก")}
       <div class="modal-foot"><button class="btn btn-primary" id="acClose">ปิด</button></div>`);
     $("#acClose", body).onclick = modal.close;
   }
