@@ -85,7 +85,10 @@
   }
 
   // ---------- ชื่อครู ----------
-  const fullName = (t) => `${t.prefix || ""}${t.first_name} ${t.last_name}`.trim();
+  // นักศึกษา: ถ้าช่อง "กลุ่มสาระ/ฝ่าย" มีคำว่า (นศ.) ให้ต่อท้ายชื่อด้วย (นศ.)
+  const isStudent = (t) => /นศ\./.test((t && t.department) || "");
+  const stuTag = (t) => (isStudent(t) ? " (นศ.)" : "");
+  const fullName = (t) => `${t.prefix || ""}${t.first_name} ${t.last_name}`.trim() + stuTag(t);
   const sortTeachers = (arr) => arr.slice().sort((a, b) =>
     (a.sort_order - b.sort_order) || a.first_name.localeCompare(b.first_name, "th") || a.last_name.localeCompare(b.last_name, "th"));
   // โลโก้โรงเรียน: วางไฟล์ไว้ที่ docs/assets/logo.png ถ้าไม่มีไฟล์จะแสดงอีโมจิแทนโดยอัตโนมัติ
