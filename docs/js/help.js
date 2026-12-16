@@ -111,5 +111,11 @@
       el.querySelectorAll("[data-l]").forEach((b) => (b.onclick = () => { lang = b.dataset.l; draw(); }));
     };
     draw();
+    // ปุ่มเปลี่ยนภาษาหลัก (ไทย | EN) ให้คู่มือเปลี่ยนตามด้วย
+    const onLang = (e) => {
+      if (!document.body.contains(el)) { document.removeEventListener("langchange", onLang); return; }
+      lang = e.detail === "en" ? "en" : "th"; draw();
+    };
+    document.addEventListener("langchange", onLang);
   };
 })();
