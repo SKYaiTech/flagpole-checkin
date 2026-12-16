@@ -299,7 +299,7 @@
   }
   // ชั้น/ห้องประจำชั้น เช่น ม.3/2 (ไม่มี = ว่าง)
   // ชื่อ-นามสกุลบรรทัดเดียว ไม่มีคำนำหน้า (ใช้ในตารางบนมือถือ)
-  const plainName = (t) => `${t.first_name || ""} ${t.last_name || ""}`.trim();
+  const plainName = (t) => `${t.first_name || ""} ${t.last_name || ""}`.trim() + (/นศ\./.test(t.department || "") ? " (นศ.)" : "");
   const roomTxt = (t) => (t.homeroom_level ? `ม.${t.homeroom_level}${t.homeroom_room ? "/" + t.homeroom_room : ""}` : t.homeroom || "");
   function drawBulk() {
     const box = $("#bulk"); if (!box) return;
