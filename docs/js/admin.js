@@ -285,17 +285,20 @@
       <div class="stats">${STATUS_KEYS.map((k) => stat(k, STATUS[k].label, colors[k])).join("")}${stat("none", noneLabel === "-" ? "ยังไม่ถึงวัน" : noneLabel, "#dc2626")}
         <div class="stat ${A.dashFilter === "all" ? "on" : ""}" style="border-left-color:#1e3a8a" data-act="filter" data-f="all"><div class="n">${list.length}</div><div class="l">ทั้งหมด</div></div></div>
       <div id="bulk"></div>
-      <div class="tbl-wrap"><table class="tbl"><thead><tr><th><input type="checkbox" id="selAll" title="เลือกทั้งหมดที่แสดง"></th><th>ที่</th><th class="sk">ชื่อ-สกุล</th><th>ตำแหน่ง</th><th>สถานะ</th><th>เวลา</th><th>ห่างเสาธง</th><th>หมายเหตุ</th><th>ที่มา</th><th></th></tr></thead><tbody>
+      <div class="tbl-wrap"><table class="tbl"><thead><tr><th><input type="checkbox" id="selAll" title="เลือกทั้งหมดที่แสดง"></th><th>ที่</th><th class="sk">ชื่อ-สกุล</th><th>สถานะ</th><th>เวลา</th><th>ห่างเสาธง</th><th>หมายเหตุ</th><th>ที่มา</th><th>ชั้น/ห้อง</th><th></th></tr></thead><tbody>
       ${shown.map((r, i) => `<tr><td><input type="checkbox" class="sel" data-tid="${r.t.id}" ${A.sel.has(r.t.id) ? "checked" : ""}></td><td>${i + 1}</td>
-        <td class="nowrap sk">${esc(fullName(r.t))}</td><td>${esc(r.t.job_title)}</td>
+        <td class="nowrap sk">${esc(fullName(r.t))}</td>
         <td>${r.rec ? chip(r.rec.status) : r.key === "none" ? `<span class="chip s-none">${noneLabel}</span>` : `<span class="chip s-off">-</span>`}</td>
         <td>${r.rec && r.rec.checkin_at ? fmtTime(r.rec.checkin_at) : ""}</td><td>${r.rec && r.rec.distance_m != null ? Math.round(r.rec.distance_m) + " ม." : ""}</td>
         <td>${r.rec ? esc(r.rec.note) : ""}</td><td>${r.rec ? `<span class="tag">${SOURCE_LABEL[r.rec.source]}</span>` : ""}</td>
+        <td class="nowrap">${esc(roomTxt(r.t))}</td>
         <td class="right"><button class="btn btn-sm" data-act="edit" data-tid="${r.t.id}">${r.rec ? "แก้ไข" : "บันทึกให้"}</button></td></tr>`).join("") || `<tr><td colspan="10" class="center muted" style="padding:24px">ไม่มีรายการ</td></tr>`}
       </tbody></table></div>
       <p class="hint">คลิกที่ตัวเลขด้านบนเพื่อกรองรายการ · ติ๊กเลือกหลายคนแล้วตั้งสถานะพร้อมกันได้ (เช่น ไปราชการ/อบรมทั้งกลุ่ม) · หน้านี้รีเฟรชเองทุก 30 วินาที</p>`;
     drawBulk();
   }
+  // ชั้น/ห้องประจำชั้น เช่น ม.3/2 (ไม่มี = ว่าง)
+  const roomTxt = (t) => (t.homeroom_level ? `ม.${t.homeroom_level}${t.homeroom_room ? "/" + t.homeroom_room : ""}` : t.homeroom || "");
   function drawBulk() {
     const box = $("#bulk"); if (!box) return;
     box.innerHTML = A.sel.size ? `<div class="bulkbar"><b>เลือกแล้ว ${A.sel.size} คน</b><button class="btn btn-sm btn-primary" data-act="bulk">ตั้งสถานะที่เลือก</button><button class="btn btn-sm" data-act="clearsel">ล้างการเลือก</button></div>` : "";
