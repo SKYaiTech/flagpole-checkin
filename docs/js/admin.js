@@ -2,6 +2,7 @@
 (() => {
   const { cfg, $, $$, esc, toast, STATUS, STATUS_KEYS, SOURCE_LABEL, thaiDate, bkkToday, bkkParts, addDays, isoDow, dowOf, datesBetween,
     fullName, sortTeachers, fmtTime, hhmm, parseDateFlexible, download, callFn, setBusy, debounce, formatNid, logoHtml, TH_DAYS_SHORT, TH_MONTHS } = App;
+  { const miss = ["logoHtml"].filter((k) => !App[k]); if (miss.length) throw new Error("ไฟล์ common.js เป็นเวอร์ชันเก่า (ขาด " + miss.join(", ") + ") — อัปโหลดไฟล์ในโฟลเดอร์ docs ให้ครบทุกไฟล์"); }
   const sb = App.makeClient("attendance-admin-auth");
   const A = { sb, addDays, user: null, settings: null, holidays: new Map(), teachers: [], tmap: new Map(), view: "dashboard",
     dashDate: null, dashFilter: "all", sel: new Set(), timers: [], creds: [] };
