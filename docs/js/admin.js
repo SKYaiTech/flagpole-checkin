@@ -285,9 +285,9 @@
       <div class="stats">${STATUS_KEYS.map((k) => stat(k, STATUS[k].label, colors[k])).join("")}${stat("none", noneLabel === "-" ? "ยังไม่ถึงวัน" : noneLabel, "#dc2626")}
         <div class="stat ${A.dashFilter === "all" ? "on" : ""}" style="border-left-color:#1e3a8a" data-act="filter" data-f="all"><div class="n">${list.length}</div><div class="l">ทั้งหมด</div></div></div>
       <div id="bulk"></div>
-      <div class="tbl-wrap"><table class="tbl"><thead><tr><th><input type="checkbox" id="selAll" title="เลือกทั้งหมดที่แสดง"></th><th>ที่</th><th>ชื่อ-สกุล</th><th>ตำแหน่ง</th><th>สถานะ</th><th>เวลา</th><th>ห่างเสาธง</th><th>หมายเหตุ</th><th>ที่มา</th><th></th></tr></thead><tbody>
+      <div class="tbl-wrap"><table class="tbl"><thead><tr><th><input type="checkbox" id="selAll" title="เลือกทั้งหมดที่แสดง"></th><th>ที่</th><th class="sk">ชื่อ-สกุล</th><th>ตำแหน่ง</th><th>สถานะ</th><th>เวลา</th><th>ห่างเสาธง</th><th>หมายเหตุ</th><th>ที่มา</th><th></th></tr></thead><tbody>
       ${shown.map((r, i) => `<tr><td><input type="checkbox" class="sel" data-tid="${r.t.id}" ${A.sel.has(r.t.id) ? "checked" : ""}></td><td>${i + 1}</td>
-        <td class="nowrap">${esc(fullName(r.t))}</td><td>${esc(r.t.job_title)}</td>
+        <td class="nowrap sk">${esc(fullName(r.t))}</td><td>${esc(r.t.job_title)}</td>
         <td>${r.rec ? chip(r.rec.status) : r.key === "none" ? `<span class="chip s-none">${noneLabel}</span>` : `<span class="chip s-off">-</span>`}</td>
         <td>${r.rec && r.rec.checkin_at ? fmtTime(r.rec.checkin_at) : ""}</td><td>${r.rec && r.rec.distance_m != null ? Math.round(r.rec.distance_m) + " ม." : ""}</td>
         <td>${r.rec ? esc(r.rec.note) : ""}</td><td>${r.rec ? `<span class="tag">${SOURCE_LABEL[r.rec.source]}</span>` : ""}</td>
@@ -404,8 +404,8 @@
     const slice = RC.rows.slice((RC.page - 1) * per, RC.page * per), off = (RC.page - 1) * per;
     body.className = "";
     body.innerHTML = `<p class="muted small">พบ ${RC.rows.length.toLocaleString()} รายการ</p>
-      <div class="tbl-wrap"><table class="tbl"><thead><tr><th>วันที่</th><th>ชื่อ-สกุล</th><th>สถานะ</th><th>เวลา</th><th>ห่างเสาธง</th><th>หมายเหตุ</th><th>ที่มา</th><th></th></tr></thead><tbody>
-      ${slice.map((r, i) => { const t = A.tmap.get(r.teacher_id); return `<tr><td class="nowrap">${thaiDate(r.date, { short: true, weekday: true })}</td><td class="nowrap">${t ? esc(fullName(t)) : "?"}</td><td>${chip(r.status)}</td>
+      <div class="tbl-wrap"><table class="tbl"><thead><tr><th>วันที่</th><th class="sk">ชื่อ-สกุล</th><th>สถานะ</th><th>เวลา</th><th>ห่างเสาธง</th><th>หมายเหตุ</th><th>ที่มา</th><th></th></tr></thead><tbody>
+      ${slice.map((r, i) => { const t = A.tmap.get(r.teacher_id); return `<tr><td class="nowrap">${thaiDate(r.date, { short: true, weekday: true })}</td><td class="nowrap sk">${t ? esc(fullName(t)) : "?"}</td><td>${chip(r.status)}</td>
         <td>${fmtTime(r.checkin_at)}</td><td>${r.distance_m != null ? Math.round(r.distance_m) + " ม." : ""}</td><td>${esc(r.note)}</td><td><span class="tag">${SOURCE_LABEL[r.source]}</span></td>
         <td class="right"><button class="btn btn-sm" data-act="edit" data-i="${off + i}">แก้ไข</button></td></tr>`; }).join("") || `<tr><td colspan="9" class="center muted" style="padding:24px">ไม่พบรายการ</td></tr>`}
       </tbody></table></div>
@@ -456,8 +456,8 @@
       return !q || (fullName(t) + " " + t.email + " " + t.job_title + " " + t.department + " " + (t.homeroom || "")).toLowerCase().includes(q);
     });
     $("#tCount").textContent = `แสดง ${list.length} จาก ${A.teachers.length} คน · ใช้งาน ${A.teachers.filter((t) => t.active).length} · ผูก LINE แล้ว ${A.teachers.filter((t) => t.line_user_id).length}`;
-    $("#tBody").innerHTML = `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>ที่</th><th>ชื่อ-สกุล</th><th>ตำแหน่ง / กลุ่มสาระ</th><th>ชั้น ม.</th><th>ห้อง</th><th>เลขบัตร</th><th>อีเมล</th><th>บัญชี</th><th>LINE</th><th></th></tr></thead><tbody>
-      ${list.map((t, i) => `<tr class="${t.active ? "" : "inactive"}"><td>${i + 1}</td><td class="nowrap"><b>${esc(fullName(t))}</b></td>
+    $("#tBody").innerHTML = `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>ที่</th><th class="sk">ชื่อ-สกุล</th><th>ตำแหน่ง / กลุ่มสาระ</th><th>ชั้น ม.</th><th>ห้อง</th><th>เลขบัตร</th><th>อีเมล</th><th>บัญชี</th><th>LINE</th><th></th></tr></thead><tbody>
+      ${list.map((t, i) => `<tr class="${t.active ? "" : "inactive"}"><td>${i + 1}</td><td class="nowrap sk"><b>${esc(fullName(t))}</b></td>
         <td>${esc(t.job_title)}${t.department ? `<div class="small muted">${esc(t.department)}</div>` : ""}</td><td class="nowrap">${esc(t.homeroom_level || "")}</td><td class="nowrap">${esc(t.homeroom_room || "")}</td><td class="nowrap">${esc(t.national_id_masked)}</td><td>${esc(t.email)}</td>
         <td>${t.active ? `<span class="tag tag-ok">ใช้งาน</span>` : `<span class="tag tag-err">ปิดใช้งาน</span>`} ${t.password_set ? "" : `<span class="tag tag-warn" title="ยังใช้รหัสชั่วคราวอยู่">ยังไม่ตั้งรหัสเอง</span>`}</td>
         <td>${t.line_user_id ? `<span class="tag tag-ok" title="${esc(t.line_display_name || "")}">ผูกแล้ว</span>` : `<span class="tag">ยังไม่ผูก</span>`}</td>
@@ -977,9 +977,9 @@
     const body = $("#qBody"); if (!body) return;
     body.className = "";
     body.innerHTML = `<p class="muted small">${RQ.state === "pending" ? "รออนุมัติ" : "ล่าสุด"} ${RQ.rows.length.toLocaleString()} รายการ</p>
-      <div class="tbl-wrap"><table class="tbl"><thead><tr><th>ส่งเมื่อ</th><th>ครูผู้ขอ</th><th>วันที่ที่ขอแก้</th><th>รายการ</th><th>เหตุผลของผู้ขอ</th><th>สถานะ</th><th></th></tr></thead><tbody>
+      <div class="tbl-wrap"><table class="tbl"><thead><tr><th>ส่งเมื่อ</th><th class="sk">ครูผู้ขอ</th><th>วันที่ที่ขอแก้</th><th>รายการ</th><th>เหตุผลของผู้ขอ</th><th>สถานะ</th><th></th></tr></thead><tbody>
       ${RQ.rows.map((q) => { const [cls, lb] = STATE_TAG[q.state] || ["", q.state]; return `<tr>
-        <td class="nowrap small">${whenTxt(q.created_at)}</td><td class="small">${esc((q.summary && q.summary.name) || q.requested_by_email || "")}${q.summary && q.summary.homeroom ? `<div class="muted">ประจำชั้น ${esc(q.summary.homeroom)}</div>` : ""}</td>
+        <td class="nowrap small">${whenTxt(q.created_at)}</td><td class="small sk">${esc((q.summary && q.summary.name) || q.requested_by_email || "")}${q.summary && q.summary.homeroom ? `<div class="muted">ประจำชั้น ${esc(q.summary.homeroom)}</div>` : ""}</td>
         <td class="nowrap">${thaiDate(q.date, { short: true, weekday: true })}<div class="muted small">${KIND_LABEL[q.kind] || q.kind}</div></td>
         <td>${reqDetail(q)}</td><td>${esc(q.reason)}</td>
         <td><span class="tag ${cls}">${lb}</span>${q.state !== "pending" && q.decided_at ? `<div class="muted small">${esc(q.decided_by_email || "")}<br>${whenTxt(q.decided_at)}${q.decision_note ? "<br>“" + esc(q.decision_note) + "”" : ""}</div>` : ""}
