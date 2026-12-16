@@ -195,3 +195,8 @@ body.teacher .topbar { padding-right: 84px; }
 .help-public { width: 100%; max-width: 680px; margin: 0 auto; padding: 14px 12px 30px; }
 .auth-wrap.wide { align-items: flex-start; }
 .auth-wrap.wide { align-items: flex-start; } .guide-wrap { width: 100%; max-width: 640px; margin: 0 auto; padding: 12px 12px 28px; }
+/* ตารางที่เลื่อนซ้าย-ขวาบนมือถือ: คอลัมน์ชื่อครูค้างติดขอบซ้ายเสมอ */
+.tbl th.sk, .tbl td.sk { position: sticky; left: 0; background: #fff; z-index: 1; box-shadow: 2px 0 0 var(--line); max-width: 46vw; }
+.tbl th.sk { background: #f1f5f9; z-index: 3; }
+.tbl tr:hover td.sk { background: #f8fafc; }
+.tbl tr.inactive td.sk { background: #fff; }
