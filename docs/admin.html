@@ -15,6 +15,24 @@
   <div id="app"><div class="splash">กำลังโหลด…</div></div>
   <div id="modalRoot"></div>
   <div id="toast"></div>
+  <script>
+    // ถ้าโหลดสคริปต์ไม่สำเร็จ/ไฟล์เวอร์ชันไม่ตรงกัน ให้แสดงข้อความแทนการค้างที่ "กำลังโหลด…"
+    (function () {
+      function show(msg, where) {
+        var a = document.getElementById("app");
+        if (!a || !a.querySelector(".splash")) return;
+        var d = document.createElement("div"); d.textContent = String(msg || "").slice(0, 300) + (where ? "\n[" + where + "]" : "");
+        a.innerHTML = '<div class="auth-wrap"><div class="auth-card"><div class="logo">⚠️</div><h1>เปิดหน้าไม่สำเร็จ</h1>' +
+          '<p class="center">ไฟล์ของระบบอาจอัปโหลดไม่ครบหรือเป็นคนละเวอร์ชัน กรุณาลองปิดแล้วเปิดใหม่ หากยังไม่หาย แจ้งผู้ดูแลระบบให้ตรวจไฟล์ในโฟลเดอร์ docs ว่าอัปโหลดครบและเป็นชุดล่าสุด</p>' +
+          '<pre class="small" id="errDetail" style="white-space:pre-wrap;word-break:break-all;background:#f1f5f9;padding:8px;border-radius:8px"></pre>' +
+          '<button class="btn btn-primary btn-block" onclick="location.reload()">ลองใหม่</button></div></div>';
+        document.getElementById("errDetail").textContent = d.textContent;
+      }
+      window.addEventListener("error", function (e) { show(e.message, (e.filename || "").split("/").pop() + ":" + e.lineno); }, true);
+      window.addEventListener("unhandledrejection", function (e) { show((e.reason && e.reason.message) || e.reason, "promise"); });
+      setTimeout(function () { show("ใช้เวลาโหลดนานผิดปกติ (เครือข่ายอาจช้า หรือโหลดสคริปต์ไม่สำเร็จ)", "timeout"); }, 15000);
+    })();
+  </script>
   <div id="printRoot"></div>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="js/config.js?v=20261215"></script>
