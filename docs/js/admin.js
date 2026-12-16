@@ -287,7 +287,7 @@
       <div id="bulk"></div>
       <div class="tbl-wrap"><table class="tbl"><thead><tr><th><input type="checkbox" id="selAll" title="เลือกทั้งหมดที่แสดง"></th><th>ที่</th><th class="sk">ชื่อ-สกุล</th><th>สถานะ</th><th>เวลา</th><th>ห่างเสาธง</th><th>หมายเหตุ</th><th>ที่มา</th><th>ชั้น/ห้อง</th><th></th></tr></thead><tbody>
       ${shown.map((r, i) => `<tr><td><input type="checkbox" class="sel" data-tid="${r.t.id}" ${A.sel.has(r.t.id) ? "checked" : ""}></td><td>${i + 1}</td>
-        <td class="nowrap sk">${esc(fullName(r.t))}</td>
+        <td class="nowrap sk"><span class="nm">${esc(plainName(r.t))}</span></td>
         <td>${r.rec ? chip(r.rec.status) : r.key === "none" ? `<span class="chip s-none">${noneLabel}</span>` : `<span class="chip s-off">-</span>`}</td>
         <td>${r.rec && r.rec.checkin_at ? fmtTime(r.rec.checkin_at) : ""}</td><td>${r.rec && r.rec.distance_m != null ? Math.round(r.rec.distance_m) + " ม." : ""}</td>
         <td>${r.rec ? esc(r.rec.note) : ""}</td><td>${r.rec ? `<span class="tag">${SOURCE_LABEL[r.rec.source]}</span>` : ""}</td>
@@ -298,6 +298,8 @@
     drawBulk();
   }
   // ชั้น/ห้องประจำชั้น เช่น ม.3/2 (ไม่มี = ว่าง)
+  // ชื่อ-นามสกุลบรรทัดเดียว ไม่มีคำนำหน้า (ใช้ในตารางบนมือถือ)
+  const plainName = (t) => `${t.first_name || ""} ${t.last_name || ""}`.trim();
   const roomTxt = (t) => (t.homeroom_level ? `ม.${t.homeroom_level}${t.homeroom_room ? "/" + t.homeroom_room : ""}` : t.homeroom || "");
   function drawBulk() {
     const box = $("#bulk"); if (!box) return;
@@ -408,7 +410,7 @@
     body.className = "";
     body.innerHTML = `<p class="muted small">พบ ${RC.rows.length.toLocaleString()} รายการ</p>
       <div class="tbl-wrap"><table class="tbl"><thead><tr><th>วันที่</th><th class="sk">ชื่อ-สกุล</th><th>สถานะ</th><th>เวลา</th><th>ห่างเสาธง</th><th>หมายเหตุ</th><th>ที่มา</th><th></th></tr></thead><tbody>
-      ${slice.map((r, i) => { const t = A.tmap.get(r.teacher_id); return `<tr><td class="nowrap">${thaiDate(r.date, { short: true, weekday: true })}</td><td class="nowrap sk">${t ? esc(fullName(t)) : "?"}</td><td>${chip(r.status)}</td>
+      ${slice.map((r, i) => { const t = A.tmap.get(r.teacher_id); return `<tr><td class="nowrap">${thaiDate(r.date, { short: true, weekday: true })}</td><td class="nowrap sk"><span class="nm">${t ? esc(plainName(t)) : "?"}</span></td><td>${chip(r.status)}</td>
         <td>${fmtTime(r.checkin_at)}</td><td>${r.distance_m != null ? Math.round(r.distance_m) + " ม." : ""}</td><td>${esc(r.note)}</td><td><span class="tag">${SOURCE_LABEL[r.source]}</span></td>
         <td class="right"><button class="btn btn-sm" data-act="edit" data-i="${off + i}">แก้ไข</button></td></tr>`; }).join("") || `<tr><td colspan="9" class="center muted" style="padding:24px">ไม่พบรายการ</td></tr>`}
       </tbody></table></div>
@@ -460,7 +462,7 @@
     });
     $("#tCount").textContent = `แสดง ${list.length} จาก ${A.teachers.length} คน · ใช้งาน ${A.teachers.filter((t) => t.active).length} · ผูก LINE แล้ว ${A.teachers.filter((t) => t.line_user_id).length}`;
     $("#tBody").innerHTML = `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>ที่</th><th class="sk">ชื่อ-สกุล</th><th>ตำแหน่ง / กลุ่มสาระ</th><th>ชั้น ม.</th><th>ห้อง</th><th>เลขบัตร</th><th>อีเมล</th><th>บัญชี</th><th>LINE</th><th></th></tr></thead><tbody>
-      ${list.map((t, i) => `<tr class="${t.active ? "" : "inactive"}"><td>${i + 1}</td><td class="nowrap sk"><b>${esc(fullName(t))}</b></td>
+      ${list.map((t, i) => `<tr class="${t.active ? "" : "inactive"}"><td>${i + 1}</td><td class="nowrap sk"><span class="nm"><b>${esc(plainName(t))}</b></span></td>
         <td>${esc(t.job_title)}${t.department ? `<div class="small muted">${esc(t.department)}</div>` : ""}</td><td class="nowrap">${esc(t.homeroom_level || "")}</td><td class="nowrap">${esc(t.homeroom_room || "")}</td><td class="nowrap">${esc(t.national_id_masked)}</td><td>${esc(t.email)}</td>
         <td>${t.active ? `<span class="tag tag-ok">ใช้งาน</span>` : `<span class="tag tag-err">ปิดใช้งาน</span>`} ${t.password_set ? "" : `<span class="tag tag-warn" title="ยังใช้รหัสชั่วคราวอยู่">ยังไม่ตั้งรหัสเอง</span>`}</td>
         <td>${t.line_user_id ? `<span class="tag tag-ok" title="${esc(t.line_display_name || "")}">ผูกแล้ว</span>` : `<span class="tag">ยังไม่ผูก</span>`}</td>
