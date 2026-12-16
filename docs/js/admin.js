@@ -108,6 +108,7 @@
         <button class="btn btn-primary btn-block mt" id="aBtn">เข้าสู่ระบบ</button>
       </form>
       <div class="center"><button class="link" id="aForgot">ลืมรหัสผ่าน?</button></div>
+      <div class="center mt"><a class="link" href="${cfg.LIFF_ID ? "https://liff.line.me/" + encodeURIComponent(cfg.LIFF_ID) : "index.html"}">← หน้าเข้าสู่ระบบสำหรับครู</a></div>
     </div></div>`;
     $("#aForm").onsubmit = async (e) => {
       e.preventDefault();
@@ -171,7 +172,7 @@
   function renderShell() {
     const nav = A.isApprover ? NAV_APPROVER : NAV_ADMIN;
     $("#app").innerHTML = `<div class="shell ${A.isApprover ? "role-approver" : ""}"><aside class="side">
-      <div class="brand">${esc(cfg.APP_TITLE)}<small>${A.isApprover ? "รองผู้อำนวยการ" : "ผู้ดูแลระบบ"} · ${esc(A.settings.school_name)}</small></div>
+      <div class="brand">${esc(cfg.APP_TITLE)}<small>${A.isApprover ? "ผู้บริหาร" : "ผู้ดูแลระบบ"} · ${esc(A.settings.school_name)}</small></div>
       ${nav.map(([k, ic, l]) => `<button class="nav" data-view="${k}"><span>${ic}</span>${l}${k === "requests" ? '<span class="nbadge" id="nbReq" hidden></span>' : ""}</button>`).join("")}
       <div class="foot">${A.isApprover && A.adminRow.display_name ? esc(A.adminRow.display_name) + "<br>" : ""}${esc(A.user.email)}<br>
         ${A.isApprover ? '<button class="link" style="color:#cbd5e1;padding:4px 0" id="chgPwBtn">เปลี่ยนรหัสผ่าน</button><br>' : ""}<button class="link" style="color:#cbd5e1;padding:4px 0" id="logoutBtn">ออกจากระบบ</button></div>
