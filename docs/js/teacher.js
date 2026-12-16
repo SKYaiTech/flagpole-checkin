@@ -111,8 +111,7 @@
         <button class="btn btn-primary btn-block mt" id="loginBtn">เข้าสู่ระบบ</button>
       </form>
       <div class="center"><button class="link" id="forgotBtn">ลืมรหัสผ่าน?</button> · <button class="link" id="guideBtn">📖 คู่มือการใช้งาน</button></div>
-      <div class="center mt"><a class="link" id="adminLink" href="admin.html">สำหรับผู้บริหาร / ผู้ดูแลระบบ →</a></div>
-      <div class="center mt"><a class="link" href="admin.html" id="adminLink">🔑 สำหรับรองผู้อำนวยการ / ผู้ดูแลระบบ</a></div>
+      <div class="center mt"><a class="link" href="admin.html" id="adminLink">🔑 สำหรับผู้บริหาร/ผู้ดูแลระบบ</a></div>
       <p class="hint center">เข้าครั้งแรก ให้ใช้รหัสผ่านชั่วคราวที่ได้รับจากโรงเรียน</p>
       <div class="center"><button class="btn btn-sm" id="helpBtn" type="button">📖 คู่มือการใช้งาน</button></div>
     </div></div>`;
