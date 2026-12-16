@@ -87,6 +87,13 @@
   }
 
   // ------------------------------------------------------------------ เข้าสู่ระบบ
+  // คู่มือสำหรับอ่านก่อนเข้าสู่ระบบ
+  function showGuide() {
+    app.innerHTML = `<div class="auth-wrap wide"><div class="guide-wrap"><button class="btn btn-sm" id="guideBack" style="margin-bottom:10px">← กลับหน้าเข้าสู่ระบบ</button><div id="helpBox"></div><button class="btn btn-block mt" id="guideBack2">← กลับหน้าเข้าสู่ระบบ</button></div></div>`;
+    if (App.mountHelp) App.mountHelp($("#helpBox"), "teacher"); else $("#helpBox").innerHTML = alertBox("err", "ไม่พบไฟล์คู่มือ (help.js)");
+    $("#guideBack").onclick = $("#guideBack2").onclick = showLogin;
+    window.scrollTo(0, 0);
+  }
   function showLogin() {
     app.innerHTML = `
     <div class="auth-wrap"><div class="auth-card">
@@ -96,20 +103,31 @@
       ${S.liffErr ? `<div class="alert alert-warn small">${esc(S.liffErr)}</div>` : ""}
       ${S.liff && !idToken() ? `<div class="alert alert-warn small">ไม่พบข้อมูลบัญชี LINE (ผู้ดูแลระบบควรตรวจว่า LIFF เปิดสิทธิ์ openid แล้ว)</div>` : ""}
       <form id="loginForm" autocomplete="on">
-        <label for="nid">เลขบัตรประชาชน 13 หลัก หรือรหัสผู้ใช้ (ชาวต่างชาติ)</label>
+        <label for="nid">เลขบัตรประชาชน 13 หลัก หรือรหัสผู้ใช้ (ชาวต่างชาติและนักศึกษา)</label>
         <input id="nid" inputmode="numeric" autocomplete="username" placeholder="x-xxxx-xxxxx-xx-x" maxlength="17">
         <label for="pw">รหัสผ่าน</label>
         <div class="pw"><input id="pw" type="password" autocomplete="current-password"><button type="button" id="togglePw">แสดง</button></div>
         <div id="msg"></div>
         <button class="btn btn-primary btn-block mt" id="loginBtn">เข้าสู่ระบบ</button>
       </form>
-      <div class="center"><button class="link" id="forgotBtn">ลืมรหัสผ่าน?</button></div>
+      <div class="center"><button class="link" id="forgotBtn">ลืมรหัสผ่าน?</button> · <button class="link" id="guideBtn">📖 คู่มือการใช้งาน</button></div>
       <p class="hint center">เข้าครั้งแรก ให้ใช้รหัสผ่านชั่วคราวที่ได้รับจากโรงเรียน</p>
+      <div class="center"><button class="btn btn-sm" id="helpBtn" type="button">📖 คู่มือการใช้งาน</button></div>
     </div></div>`;
     $("#nid").addEventListener("input", (e) => { e.target.value = formatNid(e.target.value); });
     $("#togglePw").onclick = () => { const i = $("#pw"); const show = i.type === "password"; i.type = show ? "text" : "password"; $("#togglePw").textContent = show ? "ซ่อน" : "แสดง"; };
     $("#forgotBtn").onclick = showForgot;
+    $("#guideBtn").onclick = showGuide;
+    $("#helpBtn").onclick = showPublicHelp;
     $("#loginForm").onsubmit = doLogin;
+  }
+  // คู่มือสำหรับอ่านก่อนเข้าสู่ระบบ
+  function showPublicHelp() {
+    app.innerHTML = `<div class="auth-wrap wide"><div class="help-public"><div id="helpBox"></div><div class="center mt"><button class="btn btn-primary" id="helpBack" type="button">← กลับไปหน้าเข้าสู่ระบบ</button></div></div></div>`;
+    if (App.mountHelp) App.mountHelp($("#helpBox"), "teacher");
+    else $("#helpBox").innerHTML = alertBox("err", "ไม่พบไฟล์คู่มือ (help.js)");
+    $("#helpBack").onclick = showLogin;
+    window.scrollTo(0, 0);
   }
   async function doLogin(e) {
     e.preventDefault();
@@ -139,7 +157,7 @@
       ${logoHtml("🔑")}<h1>ลืมรหัสผ่าน</h1>
       <p class="center muted">กรอกเลขบัตรประชาชน ระบบจะส่งลิงก์ตั้งรหัสผ่านใหม่ไปที่อีเมลที่ลงทะเบียนไว้กับโรงเรียน</p>
       <form id="fgForm">
-        <label for="nid">เลขบัตรประชาชน 13 หลัก หรือรหัสผู้ใช้ (ชาวต่างชาติ)</label>
+        <label for="nid">เลขบัตรประชาชน 13 หลัก หรือรหัสผู้ใช้ (ชาวต่างชาติและนักศึกษา)</label>
         <input id="nid" inputmode="numeric" placeholder="x-xxxx-xxxxx-xx-x" maxlength="17">
         <div id="msg"></div>
         <button class="btn btn-primary btn-block mt" id="fgBtn">ส่งลิงก์ไปที่อีเมล</button>
