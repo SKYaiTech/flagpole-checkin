@@ -59,7 +59,7 @@
     "ลองใหม่": "Try again",
     "เลขบัตรประชาชน 13 หลัก": "National ID (13 digits)",
     "เลขบัตรประชาชน 13 หลัก หรือรหัสผู้ใช้ (ชาวต่างชาติและนักศึกษา)": "Thai national ID (13 digits) or user code (foreign staff and students)",
-    "คู่มือการใช้งาน": "User guide", "← กลับหน้าเข้าสู่ระบบ": "← Back to sign in",
+    "คู่มือการใช้งาน": "User guide", "สำหรับผู้บริหาร / ผู้ดูแลระบบ →": "For deputy director / administrators →", "← กลับหน้าเข้าสู่ระบบ": "← Back to sign in",
     "กรอกเลขบัตรประชาชน 13 หลัก หรือรหัสผู้ใช้ของคุณ": "Enter your 13-digit national ID or your user code",
     "กรอกเลขบัตรประชาชน 13 หลัก (หรือรหัสผู้ใช้สำหรับชาวต่างชาติและนักศึกษา) และรหัสผ่าน": "Enter your 13-digit national ID (or user code for foreign staff and students) and password",
     "กรอกเลขบัตรประชาชน 13 หลัก หรือรหัสผู้ใช้สำหรับชาวต่างชาติและนักศึกษา": "Enter your 13-digit national ID or your user code",
@@ -160,7 +160,7 @@
     "ยกเลิก": "Cancel", "ยกเลิกแล้ว": "Cancelled",
     // ---- โปรไฟล์
     "ข้อมูลของฉัน": "My information",
-    "ชื่อ-สกุล": "Name", "ตำแหน่ง": "Position", "กลุ่มสาระ/ฝ่าย": "Department", "ห้องประจำชั้น": "Homeroom", "คู่มือ": "Guide", "📖 คู่มือการใช้งาน": "📖 User guide", "← กลับไปหน้าเข้าสู่ระบบ": "← Back to sign in", "ชั้น ม. / ห้อง ประจำชั้น": "Homeroom (grade / room)",
+    "ชื่อ-สกุล": "Name", "ตำแหน่ง": "Position", "กลุ่มสาระ/ฝ่าย": "Department", "ห้องประจำชั้น": "Homeroom", "คู่มือ": "Guide", "🔑 สำหรับรองผู้อำนวยการ / ผู้ดูแลระบบ": "🔑 For deputy director / administrator", "📖 คู่มือการใช้งาน": "📖 User guide", "← กลับไปหน้าเข้าสู่ระบบ": "← Back to sign in", "ชั้น ม. / ห้อง ประจำชั้น": "Homeroom (grade / room)",
     "เลขบัตร": "National ID", "อีเมล": "Email", "บัญชี LINE": "LINE account",
     "ผูกแล้ว": "Linked", "ยังไม่ผูก": "Not linked",
     "ต้องการแก้ไขข้อมูลหรือเปลี่ยนโทรศัพท์/บัญชี LINE ให้ติดต่อผู้ดูแลระบบ": "To change your details, phone, or LINE account, please contact the administrator.",
