@@ -7,7 +7,7 @@
     teacher: [
       { h: T("1. เข้าใช้งานครั้งแรก", "1. First-time sign in"), i: [
         T("เปิดระบบจากเมนูใน LINE (ใช้ LINE เครื่องที่จะใช้เช็กชื่อประจำ)", "Open the system from the LINE menu (use the LINE account on the phone you will normally use)."),
-        T("กรอกเลขบัตรประชาชน 13 หลัก (ชาวต่างชาติใช้รหัสผู้ใช้ที่ผู้ดูแลแจ้ง) และรหัสผ่านเริ่มต้นที่ได้รับ", "Enter your 13-digit national ID (foreigners use the user code given by the administrator) and the initial password you received."),
+        T("กรอกเลขบัตรประชาชน 13 หลัก (ชาวต่างชาติและนักศึกษาใช้รหัสผู้ใช้ที่ผู้ดูแลแจ้ง) และรหัสผ่านเริ่มต้นที่ได้รับ", "Enter your 13-digit national ID (foreign staff and students use the user code given by the administrator) and the initial password you received."),
         T("ระบบจะให้ตั้งรหัสผ่านใหม่ของตนเอง (อย่างน้อย 8 ตัวอักษร) และยอมรับเงื่อนไขข้อมูลส่วนบุคคล", "You will be asked to set your own new password (at least 8 characters) and accept the privacy notice."),
         T("เมื่อเข้าสำเร็จ บัญชี LINE ของคุณจะถูกผูกกับบัญชีครูโดยอัตโนมัติ ครั้งต่อไประบบจะจำให้", "After signing in, your LINE account is linked to your teacher account automatically; next time the system remembers you."),
       ] },
@@ -57,7 +57,7 @@
       ] },
       { h: T("4. จัดการครู", "4. Managing teachers"), i: [
         T("เพิ่มครูทีละคน หรือนำเข้าจากไฟล์ Excel/CSV (ดาวน์โหลดแบบฟอร์มตัวอย่างได้ในหน้านำเข้า)", "Add teachers one by one or import an Excel/CSV file (a sample template can be downloaded on the import page)."),
-        T("ชื่อผู้ใช้คือเลขบัตรประชาชน 13 หลัก ส่วนชาวต่างชาติใช้รหัสตัวเลข 4–12 หลัก เช่น 2001 ที่ไม่ซ้ำกัน", "The user name is the 13-digit national ID; foreign staff use a unique numeric code of 4–12 digits, e.g. 2001."),
+        T("ชื่อผู้ใช้คือเลขบัตรประชาชน 13 หลัก ส่วนชาวต่างชาติและนักศึกษาใช้รหัสตัวเลข 4–12 หลัก เช่น 2001 ที่ไม่ซ้ำกัน", "The user name is the 13-digit national ID; foreign staff and students use a unique numeric code of 4–12 digits, e.g. 2001."),
         T("ตั้งรหัสผ่านเริ่มต้นอย่างน้อย 8 ตัว (หรือเว้นว่างให้ระบบสุ่ม) แล้วพิมพ์ใบแจกรหัสให้ครู ครูต้องตั้งรหัสใหม่เองตอนเข้าครั้งแรก", "Set an initial password of at least 8 characters (or leave blank for a random one) and print the credential slips. Teachers must set their own password at first sign-in."),
         T("ห้องประจำชั้นกรอกแยกเป็น ชั้น ม.1–6 และห้อง", "Homeroom is entered as two fields: grade (M.1–6) and room."),
         T("\"ยกเลิกการผูก LINE\" ใช้เมื่อครูเปลี่ยนโทรศัพท์/บัญชี LINE แล้วให้ครูเข้าสู่ระบบใหม่จาก LINE เครื่องใหม่", "\"Unlink LINE\" is used when a teacher changes phone/LINE account; the teacher then signs in again from the new LINE."),
