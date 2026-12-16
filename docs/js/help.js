@@ -91,6 +91,7 @@
         T("ดูภาพรวมรายวัน ข้อมูลเช็กชื่อ และพิมพ์รายงานได้ แต่แก้ไขข้อมูลหรือจัดการครูไม่ได้", "You can view the daily overview and records and print reports, but cannot edit data or manage teachers."),
       ] },
       { h: T("3. บัญชีของท่าน", "3. Your account"), i: [
+        T("เปิดหน้ารองผู้อำนวยการได้จากหน้าเข้าสู่ระบบของครู กดลิงก์ \"สำหรับผู้บริหาร / ผู้ดูแลระบบ →\" ด้านล่างสุด แล้วเข้าสู่ระบบด้วยอีเมลและรหัสผ่าน", "Open the deputy director page from the teacher sign-in page: press \"For deputy director / administrators →\" at the bottom, then sign in with your email and password."),
         T("เข้าสู่ระบบครั้งแรกด้วยรหัสผ่านที่แอดมินให้ ระบบจะบังคับให้ตั้งรหัสผ่านใหม่ของท่านเอง (อย่างน้อย 8 ตัวอักษร) ก่อนใช้งาน", "On first sign-in with the password given by the administrator, you must set your own new password (at least 8 characters) before using the system."),
         T("เปลี่ยนรหัสผ่านได้ภายหลังที่ปุ่มมุมล่างของเมนูด้านซ้าย ท่านไม่ต้องเช็กชื่อ", "You can change your password later with the button at the bottom of the left menu. You do not need to check in."),
       ] },
