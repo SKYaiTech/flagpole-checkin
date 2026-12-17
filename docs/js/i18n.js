@@ -124,6 +124,7 @@
     "✋ เช็กชื่อ": "✋ Check in",
     "บันทึกหมายเหตุ": "Save note",
     "หมายเหตุของวันนี้": "Today's note",
+    "หมายเหตุของวันนี้ (ถ้ามี)": "Today's note (optional)",
     "บัญชีนี้ยังไม่ได้ผูกกับ LINE จึงยังเช็กชื่อไม่ได้": "This account is not linked to LINE yet, so you can't check in.",
     "ผูกบัญชี LINE นี้เข้ากับระบบ": "Link this LINE account to the system",
     "กรุณาเปิดระบบผ่านแอป LINE แล้วเข้าสู่ระบบอีกครั้ง": "Please open the system in the LINE app and sign in again.",
