@@ -409,7 +409,7 @@
           <div class="center"><button class="link small" id="gpsRetry">ลองหาตำแหน่งใหม่</button></div>` : ""}
         ${done ? `<div class="alert alert-ok center">เช็กชื่อเรียบร้อยแล้ว ขอบคุณครับ/ค่ะ</div>` : ""}
       </div>
-      ${rec ? `<div class="card"><h3>หมายเหตุของวันนี้</h3>
+      ${rec ? `<div class="card"><h3>หมายเหตุของวันนี้ (ถ้ามี)</h3>
         <textarea id="noteBox" maxlength="300" placeholder="พิมพ์หมายเหตุ เช่น มาสายเพราะ…">${esc(rec.note || "")}</textarea>
         <div id="noteMsg"></div><button class="btn btn-sm mt" id="noteBtn">บันทึกหมายเหตุ</button></div>` : ""}
       ${!rec && !blocked && set.allow_teacher_requests !== false && bkkParts(serverNow()).time.slice(0, 5) > set.close_time ? `<button class="report-cta" id="toReq">🙋 ลืมเช็กชื่อ? ขอแก้ไขการเช็กชื่อ<small>ส่งคำขอถึงรองผู้อำนวยการ</small></button>` : ""}
